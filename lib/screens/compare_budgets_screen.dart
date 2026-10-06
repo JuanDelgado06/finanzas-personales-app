@@ -173,7 +173,8 @@ List<_Metric> _metrics(MonthlyBudget a, MonthlyBudget b) => [
   _Metric('Gastos fijos', _fixedExpenses(a), _fixedExpenses(b), higherIsBetter: false),
   _Metric('Pago tarjetas', _cardPayments(a), _cardPayments(b), higherIsBetter: false),
   _Metric('Gastos hormiga', _microTotal(a), _microTotal(b), higherIsBetter: false),
-  _Metric('Ahorro', a.totalSavings, b.totalSavings, higherIsBetter: true),
+  _Metric('Ingresos fijos', a.totalIncome, b.totalIncome, higherIsBetter: true),
+  _Metric('Ahorro', a.plannedSavings, b.plannedSavings, higherIsBetter: true),
 ];
 
 class _BudgetPicker extends StatelessWidget {

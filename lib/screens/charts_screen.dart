@@ -41,6 +41,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
         monthName: state.monthName,
         assets: state.assets,
         owed: state.owed,
+        incomes: state.incomes,
+        savingsPercent: state.savingsPercent,
         savings: state.savings,
         liabilities: state.liabilities,
         creditCards: state.creditCards,

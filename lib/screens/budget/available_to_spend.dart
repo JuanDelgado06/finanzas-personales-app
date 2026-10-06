@@ -3,17 +3,20 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 
-/// Franja bajo el balance neto: cuánto está apartado en metas de ahorro y
-/// cuánto queda para gastar sin tocarlo. Solo aparece si hay ahorro definido.
+/// Franja bajo el balance neto: cuánto se aparta como ahorro y cuánto queda
+/// para gastar sin tocarlo. Con ingresos fijos definidos, el ahorro es un
+/// porcentaje del ingreso y lo libre sale de ese ingreso; sin ellos, se usan
+/// las metas contra el balance neto. Solo aparece si hay algo que mostrar.
 class AvailableToSpendStrip extends StatelessWidget {
   final AppState state;
   const AvailableToSpendStrip({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
-    final saved = state.totalSavings;
-    if (saved <= 0) return const SizedBox.shrink();
-    final available = state.availableToSpend;
+    final hasPlan = state.hasIncomePlan;
+    final saved = hasPlan ? state.savingsTarget : state.totalSavings;
+    if (!hasPlan && saved <= 0) return const SizedBox.shrink();
+    final available = hasPlan ? state.freeToSpend : state.availableToSpend;
     final availableColor = available >= 0 ? kSuccess : kDanger;
 
     return Container(
@@ -36,9 +39,11 @@ class AvailableToSpendStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Ahorro apartado',
-                  style: TextStyle(color: kTextSoft, fontSize: 10.5),
+                Text(
+                  hasPlan
+                      ? 'Ahorro (${state.savingsPercent.round()} %)'
+                      : 'Ahorro apartado',
+                  style: const TextStyle(color: kTextSoft, fontSize: 10.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -55,9 +60,9 @@ class AvailableToSpendStrip extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text(
-                'Disponible para gastar',
-                style: TextStyle(color: kTextSoft, fontSize: 10.5),
+              Text(
+                hasPlan ? 'Libre para gastar' : 'Disponible para gastar',
+                style: const TextStyle(color: kTextSoft, fontSize: 10.5),
               ),
               const SizedBox(height: 2),
               Text(

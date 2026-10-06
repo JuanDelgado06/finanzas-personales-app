@@ -106,7 +106,20 @@ Future<Uint8List> buildBudgetPdf({
             budget.partialNetWorth,
             budget.partialNetWorth >= 0 ? _success : _danger,
           ),
-          if (budget.totalSavings > 0) ...[
+          if (budget.totalIncome > 0) ...[
+            _Row('Ingresos fijos', budget.totalIncome, _accent),
+            _Row(
+              'Ahorro (${budget.savingsPercent.round()} %)',
+              budget.savingsTarget,
+              _saving,
+            ),
+            _Row(
+              'Libre para gastar',
+              budget.freeToSpend,
+              budget.freeToSpend >= 0 ? _success : _danger,
+              bold: true,
+            ),
+          ] else if (budget.totalSavings > 0) ...[
             _Row('Ahorro apartado', budget.totalSavings, _saving),
             _Row(
               'Disponible para gastar',

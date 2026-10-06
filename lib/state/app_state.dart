@@ -34,6 +34,8 @@ class AppState extends ChangeNotifier {
   DateTime selectedBudgetDate = DateTime.now();
   List<BudgetItem> assets = [];
   List<BudgetItem> owed = [];
+  List<BudgetItem> incomes = []; // ingresos fijos (sueldo, etc.)
+  double savingsPercent = 0; // % de los ingresos que se aparta como ahorro
   List<BudgetItem> savings = []; // metas de ahorro apartadas del periodo
   List<dynamic> liabilities = []; // only Liability
   List<CreditCard> creditCards = [
@@ -225,6 +227,35 @@ class AppState extends ChangeNotifier {
 
   /// Lo que queda para gastar sin tocar el ahorro: balance neto menos metas.
   double get availableToSpend => netWorth - totalSavings;
+
+  // ── Plan de ahorro sobre ingresos fijos ────────────────────────────────────
+  double get totalIncome => incomes.fold(0.0, (sum, i) => sum + i.amount);
+
+  /// Con ingresos definidos, el ahorro se calcula como porcentaje del ingreso
+  /// y lo libre para gastar sale del ingreso, no del saldo de las cuentas.
+  bool get hasIncomePlan => totalIncome > 0;
+
+  double get savingsTarget => totalIncome * savingsPercent / 100;
+
+  /// Ingreso menos ahorro, gastos fijos, pago de tarjetas y gastos hormiga.
+  /// Los gastos hormiga pagados con tarjeta ya suman al pago de esa tarjeta,
+  /// así que solo se restan los que no pasaron por una.
+  double get freeToSpend =>
+      totalIncome -
+      savingsTarget -
+      totalLiabilitiesWithoutMicro -
+      (totalMicroExpenses - _microExpensesCoveredByCreditCards);
+
+  /// Mayor porcentaje de ahorro que cabe tras los gastos fijos y las tarjetas.
+  double get maxSavingsPercent {
+    if (totalIncome <= 0) return 0;
+    final percent =
+        (totalIncome - totalLiabilitiesWithoutMicro) / totalIncome * 100;
+    return percent.clamp(0, 100).toDouble();
+  }
+
+  bool get savingsExceedsCapacity =>
+      hasIncomePlan && savingsPercent > maxSavingsPercent + 0.001;
   double get budgetUsagePercent {
     if (totalAssets <= 0) return 0;
     final percent = (totalLiabilities / totalAssets) * 100;
@@ -357,6 +388,8 @@ class AppState extends ChangeNotifier {
       BudgetItem(id: '4', name: 'Efectivo', amount: 0),
     ];
     owed = [BudgetItem(id: '5', name: 'Me deben', amount: 0)];
+    incomes = [BudgetItem(id: '12', name: 'Sueldo', amount: 0)];
+    savingsPercent = 0;
     savings = [];
     liabilities = [
       Liability(id: '8', name: 'Moto', amount: 0),
@@ -383,8 +416,9 @@ class AppState extends ChangeNotifier {
   /// Empieza un periodo nuevo partiendo del actual en vez de un formulario
   /// vacío. Cada cuenta arranca con lo que le quedaba disponible (saldo menos
   /// los gastos hormiga pagados con ella). Se conservan lo que me deben, los
-  /// gastos fijos, las tarjetas, las metas de ahorro y las categorías. Solo se
-  /// vacían los gastos hormiga, que pertenecen al periodo anterior.
+  /// ingresos fijos, los gastos fijos, las tarjetas, el ahorro (porcentaje y
+  /// metas) y las categorías. Solo se vacían los gastos hormiga, que
+  /// pertenecen al periodo anterior.
   ///
   /// Llamar después de guardar el presupuesto actual, para que
   /// [_nextAvailableDate] no le asigne su mismo nombre.
@@ -403,6 +437,7 @@ class AppState extends ChangeNotifier {
         )
         .toList();
     owed = _cloneItems(owed);
+    incomes = _cloneItems(incomes);
     savings = _cloneItems(savings);
     liabilities = liabilities
         .whereType<Liability>()
@@ -497,6 +532,8 @@ class AppState extends ChangeNotifier {
     monthName = target.isEmpty ? _currentMonthName : target;
     assets = source.assets.map((a) => BudgetItem.fromJson(a.toJson())).toList();
     owed = source.owed.map((a) => BudgetItem.fromJson(a.toJson())).toList();
+    incomes = _cloneItems(source.incomes);
+    savingsPercent = source.savingsPercent;
     savings = _cloneItems(source.savings);
     final clonedLiabilities = <dynamic>[];
     for (final l in source.liabilities) {
@@ -585,6 +622,33 @@ class AppState extends ChangeNotifier {
 
   void removeOwed(int index) {
     owed.removeAt(index);
+    markBudgetDirty();
+  }
+
+  void updateIncome(int index, {String? name, double? amount}) {
+    if (name != null) incomes[index].name = name;
+    if (amount != null) incomes[index].amount = amount;
+    markBudgetDirty();
+  }
+
+  void addIncome() {
+    incomes.add(
+      BudgetItem(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        name: '',
+        amount: 0,
+      ),
+    );
+    markBudgetDirty();
+  }
+
+  void removeIncome(int index) {
+    incomes.removeAt(index);
+    markBudgetDirty();
+  }
+
+  void setSavingsPercent(double percent) {
+    savingsPercent = percent.clamp(0, 100).toDouble();
     markBudgetDirty();
   }
 
@@ -804,6 +868,8 @@ class AppState extends ChangeNotifier {
       monthName: monthName,
       assets: assets,
       owed: owed,
+      incomes: incomes,
+      savingsPercent: savingsPercent,
       savings: savings,
       liabilities: liabilities,
       creditCards: creditCards,
@@ -865,6 +931,8 @@ class AppState extends ChangeNotifier {
     monthName = budget.monthName;
     assets = List.from(budget.assets);
     owed = List.from(budget.owed);
+    incomes = List.from(budget.incomes);
+    savingsPercent = budget.savingsPercent;
     savings = List.from(budget.savings);
     liabilities = List.from(budget.liabilities);
     creditCards = List.from(budget.creditCards);
@@ -886,6 +954,8 @@ class AppState extends ChangeNotifier {
     monthName = target.isEmpty ? _currentMonthName : target;
     assets = budget.assets.map((a) => BudgetItem.fromJson(a.toJson())).toList();
     owed = budget.owed.map((a) => BudgetItem.fromJson(a.toJson())).toList();
+    incomes = _cloneItems(budget.incomes);
+    savingsPercent = budget.savingsPercent;
     savings = _cloneItems(budget.savings);
     final clonedLiabilities = <dynamic>[];
     for (final l in budget.liabilities) {
@@ -1017,6 +1087,8 @@ class AppState extends ChangeNotifier {
     monthName = draft.monthName;
     assets = List.from(draft.assets);
     owed = List.from(draft.owed);
+    incomes = List.from(draft.incomes);
+    savingsPercent = draft.savingsPercent;
     savings = List.from(draft.savings);
     liabilities = List.from(draft.liabilities);
     creditCards = List.from(draft.creditCards);
@@ -1032,6 +1104,8 @@ class AppState extends ChangeNotifier {
       monthName: monthName,
       assets: assets,
       owed: owed,
+      incomes: incomes,
+      savingsPercent: savingsPercent,
       savings: savings,
       liabilities: liabilities,
       creditCards: creditCards,
@@ -1158,6 +1232,8 @@ class AppState extends ChangeNotifier {
       monthName: monthName,
       assets: assets,
       owed: owed,
+      incomes: incomes,
+      savingsPercent: savingsPercent,
       savings: savings,
       liabilities: liabilities,
       creditCards: creditCards,
@@ -1363,6 +1439,8 @@ class AppState extends ChangeNotifier {
       monthName: b.monthName,
       assets: b.assets,
       owed: b.owed,
+      incomes: b.incomes,
+      savingsPercent: b.savingsPercent,
       savings: b.savings,
       liabilities: b.liabilities,
       creditCards: b.creditCards,
@@ -1789,6 +1867,8 @@ class AppState extends ChangeNotifier {
         monthName: budget.monthName,
         assets: budget.assets,
         owed: budget.owed,
+        incomes: budget.incomes,
+        savingsPercent: budget.savingsPercent,
         savings: budget.savings,
         liabilities: budget.liabilities,
         creditCards: budget.creditCards,
