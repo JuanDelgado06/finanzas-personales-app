@@ -5,7 +5,7 @@ import '../budget/available_to_spend.dart';
 
 class MiniBalanceCard extends StatelessWidget {
   final AppState state;
-  const MiniBalanceCard({required this.state});
+  const MiniBalanceCard({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -27,17 +27,17 @@ class MiniBalanceCard extends StatelessWidget {
             stops: [0.0, 0.52, 1.0],
           ),
           border: Border.all(
-            color: isPositive ? kLine : kDanger.withOpacity(0.26),
+            color: isPositive ? kLine : kDanger.withValues(alpha: 0.26),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.34),
+              color: Colors.black.withValues(alpha: 0.34),
               blurRadius: 14,
               offset: const Offset(0, 7),
             ),
             BoxShadow(
-              color: kAccent.withOpacity(0.06),
+              color: kAccent.withValues(alpha: 0.06),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -60,7 +60,7 @@ class MiniBalanceCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        Colors.white.withOpacity(0.08),
+                        Colors.white.withValues(alpha: 0.08),
                         Colors.transparent,
                       ],
                     ),
@@ -114,7 +114,7 @@ class MiniBalanceCard extends StatelessWidget {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: kSurfaceSoft.withOpacity(0.32),
+                        color: kSurfaceSoft.withValues(alpha: 0.32),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: kLineSoft),
                       ),
@@ -203,7 +203,7 @@ class _BalanceTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = Colors.white.withOpacity(0.018)
+      ..color = Colors.white.withValues(alpha: 0.018)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -221,10 +221,10 @@ class _BalanceTexturePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withOpacity(0.035),
+          Colors.white.withValues(alpha: 0.035),
           Colors.transparent,
           Colors.transparent,
-          Colors.white.withOpacity(0.02),
+          Colors.white.withValues(alpha: 0.02),
         ],
         stops: const [0.0, 0.3, 0.68, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));

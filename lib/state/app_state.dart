@@ -1,31 +1,22 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/budget_item.dart';
 import '../models/monthly_budget.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
-import '../theme/app_theme.dart';
+import '../services/budget_codec.dart';
+import '../services/budget_repository.dart';
+import 'budget_defaults.dart';
 
-const List<String> kDefaultCategories = [
-  'Comida',
-  'Transporte',
-  'Mercado',
-  'Salud',
-  'Hogar',
-  'Otros',
-];
+export 'budget_defaults.dart' show kDefaultCategories;
 
 class AppState extends ChangeNotifier {
   final AuthService authService;
   late final ApiService apiService;
+  late final BudgetRepository _repo;
 
   // Form state
-  static const String _budgetsCacheKeyPrefix = 'saved_budgets_cache_v1';
-  static const String _pendingOpsCacheKeyPrefix = 'pending_budget_ops_v1';
-  static const String _draftCacheKeyPrefix = 'budget_draft_v1';
   bool _syncingPendingOps = false;
   int _pendingOpsCount = 0;
   bool _hasUnsavedBudgetChanges = false;
@@ -38,16 +29,7 @@ class AppState extends ChangeNotifier {
   double savingsPercent = 0; // % de los ingresos que se aparta como ahorro
   List<BudgetItem> savings = []; // metas de ahorro apartadas del periodo
   List<dynamic> liabilities = []; // only Liability
-  List<CreditCard> creditCards = [
-    CreditCard(
-      id: '6',
-      name: 'Tarjeta N',
-      creditLimit: 0,
-      balance: 0,
-      minimum: 0,
-      paymentTotal: 0,
-    ),
-  ];
+  List<CreditCard> creditCards = defaultCreditCards();
   List<MicroExpense> microExpenses = [];
   List<String> microExpenseCategories = List.from(kDefaultCategories);
 
@@ -67,12 +49,6 @@ class AppState extends ChangeNotifier {
     return uid == null || uid.isEmpty ? 'anonymous' : uid;
   }
 
-  String get _budgetsCacheKey => '$_budgetsCacheKeyPrefix:$_userCacheKey';
-
-  String get _pendingOpsCacheKey => '$_pendingOpsCacheKeyPrefix:$_userCacheKey';
-
-  String get _draftCacheKey => '$_draftCacheKeyPrefix:$_userCacheKey';
-
   // Auto-save state
   bool isSaving = false;
   bool lastSaveOk = true;
@@ -83,13 +59,20 @@ class AppState extends ChangeNotifier {
     apiService = ApiService(
       getIdToken: () => authService.getIdToken(forceRefresh: true),
     );
+    _repo = BudgetRepository(
+      api: apiService,
+      userKey: () => _userCacheKey,
+      onPendingCountChanged: (count) {
+        _pendingOpsCount = count;
+        notifyListeners();
+      },
+    );
     _resetForm();
     _initPendingOpsState();
   }
 
   Future<void> _initPendingOpsState() async {
-    final ops = await _readPendingOpsCache();
-    _pendingOpsCount = ops.length;
+    _pendingOpsCount = await _repo.pendingCount();
     notifyListeners();
   }
 
@@ -381,32 +364,13 @@ class AppState extends ChangeNotifier {
     monthName = formatMonthName(targetDate);
     _hasUnsavedBudgetChanges = false;
     microExpenseCategories = List.from(kDefaultCategories);
-    assets = [
-      BudgetItem(id: '1', name: 'Nequi', amount: 0),
-      BudgetItem(id: '2', name: 'Uala', amount: 0),
-      BudgetItem(id: '3', name: 'Davivienda', amount: 0),
-      BudgetItem(id: '4', name: 'Efectivo', amount: 0),
-    ];
-    owed = [BudgetItem(id: '5', name: 'Me deben', amount: 0)];
-    incomes = [BudgetItem(id: '12', name: 'Sueldo', amount: 0)];
+    assets = defaultAssets();
+    owed = defaultOwed();
+    incomes = defaultIncomes();
     savingsPercent = 0;
     savings = [];
-    liabilities = [
-      Liability(id: '8', name: 'Moto', amount: 0),
-      Liability(id: '9', name: 'Arriendo', amount: 0),
-      Liability(id: '10', name: 'Servicios', amount: 0),
-      Liability(id: '11', name: 'Mercado', amount: 0),
-    ];
-    creditCards = [
-      CreditCard(
-        id: '6',
-        name: 'Tarjeta N',
-        creditLimit: 0,
-        balance: 0,
-        minimum: 0,
-        paymentTotal: 0,
-      ),
-    ];
+    liabilities = defaultLiabilities();
+    creditCards = defaultCreditCards();
     microExpenses = [];
   }
 
@@ -452,7 +416,7 @@ class AppState extends ChangeNotifier {
 
   void resetForm() {
     _resetForm();
-    _clearDraftCache();
+    _repo.clearDraft();
     notifyListeners();
   }
 
@@ -529,9 +493,20 @@ class AppState extends ChangeNotifier {
 
     if (source == null) return false;
 
-    monthName = target.isEmpty ? _currentMonthName : target;
-    assets = source.assets.map((a) => BudgetItem.fromJson(a.toJson())).toList();
-    owed = source.owed.map((a) => BudgetItem.fromJson(a.toJson())).toList();
+    _loadDeepCopyOf(
+      source,
+      monthName: target.isEmpty ? _currentMonthName : target,
+    );
+    return true;
+  }
+
+  /// Carga en el formulario una copia profunda de [source] (editarla no toca
+  /// el presupuesto guardado) con el nombre [monthName], y la marca como
+  /// cambio sin guardar.
+  void _loadDeepCopyOf(MonthlyBudget source, {required String monthName}) {
+    this.monthName = monthName;
+    assets = _cloneItems(source.assets);
+    owed = _cloneItems(source.owed);
     incomes = _cloneItems(source.incomes);
     savingsPercent = source.savingsPercent;
     savings = _cloneItems(source.savings);
@@ -554,12 +529,36 @@ class AppState extends ChangeNotifier {
       }
     }
     liabilities = clonedLiabilities;
-    creditCards = source.creditCards
-        .map((c) => CreditCard.fromJson(c.toJson()))
-        .toList();
-    microExpenses = source.microExpenses
-        .map((m) => MicroExpense.fromJson(m.toJson()))
-        .toList();
+    creditCards = [
+      for (final c in source.creditCards)
+        _tryClone(
+          () => CreditCard.fromJson(c.toJson()),
+          () => CreditCard(
+            id: c.id,
+            name: c.name,
+            creditLimit: c.creditLimit,
+            balance: c.balance,
+            minimum: c.minimum,
+            paymentTotal: c.paymentTotal,
+            cutoffDay: c.cutoffDay,
+            paymentDay: c.paymentDay,
+            type: c.type,
+          ),
+        ),
+    ];
+    microExpenses = [
+      for (final m in source.microExpenses)
+        _tryClone(
+          () => MicroExpense.fromJson(m.toJson()),
+          () => MicroExpense(
+            id: m.id,
+            amount: m.amount,
+            category: m.category,
+            paymentMethod: m.paymentMethod,
+            createdAt: m.createdAt,
+          ),
+        ),
+    ];
     microExpenseCategories = source.microExpenseCategories.isNotEmpty
         ? List<String>.from(source.microExpenseCategories)
         : List.from(kDefaultCategories);
@@ -567,7 +566,16 @@ class AppState extends ChangeNotifier {
     _hasUnsavedBudgetChanges = true;
     _writeDraftCache();
     notifyListeners();
-    return true;
+  }
+
+  /// Clona vía JSON; si el dato heredado no pasa por fromJson, copia campo a
+  /// campo.
+  static T _tryClone<T>(T Function() viaJson, T Function() fallback) {
+    try {
+      return viaJson();
+    } catch (_) {
+      return fallback();
+    }
   }
 
   void markBudgetDirty({bool notify = true}) {
@@ -864,26 +872,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _autoSave() async {
     _ensureMonthName();
-    final budget = MonthlyBudget(
-      monthName: monthName,
-      assets: assets,
-      owed: owed,
-      incomes: incomes,
-      savingsPercent: savingsPercent,
-      savings: savings,
-      liabilities: liabilities,
-      creditCards: creditCards,
-      microExpenses: microExpenses,
-      microExpenseCategories: microExpenseCategories,
-      totalAssets: totalAssets,
-      totalLiabilities: totalLiabilities,
-      netWorth: netWorth,
-      partialNetWorth: partialNetWorth,
-      createdAt: DateTime.now().toIso8601String(),
-      authorId: authService.currentUser?.uid,
-      authorName: authService.currentUser?.displayName,
-      authorEmail: authService.currentUser?.email,
-    );
+    final budget = _currentFormSnapshot();
 
     isSaving = true;
     notifyListeners();
@@ -891,16 +880,16 @@ class AppState extends ChangeNotifier {
       await apiService.saveBudget(budget);
       lastSaveOk = true;
       lastSaveError = null;
-      await _clearDraftCache();
+      await _repo.clearDraft();
       await _syncPendingOperations(refreshBudgets: true);
     } catch (e) {
       debugPrint('Auto-save error: $e');
       lastSaveOk = false;
       lastSaveError = e.toString();
-      await _enqueuePendingSave(budget);
+      await _repo.enqueueSave(budget);
       _upsertLocalBudget(budget);
-      await _writeBudgetsCache(savedBudgets);
-      await _clearDraftCache();
+      await _repo.writeBudgetsCache(savedBudgets);
+      await _repo.clearDraft();
       notifyListeners();
     } finally {
       isSaving = false;
@@ -927,6 +916,14 @@ class AppState extends ChangeNotifier {
 
   // ── Apply a saved budget into the active form ─────────────────────────────
   void applyBudget(MonthlyBudget budget) {
+    _loadShallowCopyOf(budget, dirty: false);
+    _repo.clearDraft();
+    notifyListeners();
+  }
+
+  /// Carga [budget] en el formulario copiando solo las listas (los items
+  /// siguen siendo los mismos objetos).
+  void _loadShallowCopyOf(MonthlyBudget budget, {required bool dirty}) {
     selectedBudgetDate = DateTime.now();
     monthName = budget.monthName;
     assets = List.from(budget.assets);
@@ -940,9 +937,7 @@ class AppState extends ChangeNotifier {
     if (budget.microExpenseCategories.isNotEmpty) {
       microExpenseCategories = List.from(budget.microExpenseCategories);
     }
-    _hasUnsavedBudgetChanges = false;
-    _clearDraftCache();
-    notifyListeners();
+    _hasUnsavedBudgetChanges = dirty;
   }
 
   void duplicateBudgetToCurrentMonth(
@@ -951,77 +946,10 @@ class AppState extends ChangeNotifier {
   }) {
     final target = (targetMonthName ?? _currentMonthName).trim();
     selectedBudgetDate = DateTime.now();
-    monthName = target.isEmpty ? _currentMonthName : target;
-    assets = budget.assets.map((a) => BudgetItem.fromJson(a.toJson())).toList();
-    owed = budget.owed.map((a) => BudgetItem.fromJson(a.toJson())).toList();
-    incomes = _cloneItems(budget.incomes);
-    savingsPercent = budget.savingsPercent;
-    savings = _cloneItems(budget.savings);
-    final clonedLiabilities = <dynamic>[];
-    for (final l in budget.liabilities) {
-      if (l is Liability) {
-        clonedLiabilities.add(Liability.fromJson(l.toJson()));
-        continue;
-      }
-      if (l is Map) {
-        final raw = Map<String, dynamic>.from(l);
-        if ((raw['type'] ?? '').toString() == 'credit-card') {
-          continue;
-        }
-        try {
-          clonedLiabilities.add(Liability.fromJson(raw));
-        } catch (_) {
-          // Ignorar liabilities invalidas heredadas de datos antiguos.
-        }
-      }
-    }
-    liabilities = clonedLiabilities;
-    final clonedCards = <CreditCard>[];
-    for (final c in budget.creditCards) {
-      try {
-        clonedCards.add(CreditCard.fromJson(c.toJson()));
-      } catch (_) {
-        clonedCards.add(
-          CreditCard(
-            id: c.id,
-            name: c.name,
-            creditLimit: c.creditLimit,
-            balance: c.balance,
-            minimum: c.minimum,
-            paymentTotal: c.paymentTotal,
-            cutoffDay: c.cutoffDay,
-            paymentDay: c.paymentDay,
-            type: c.type,
-          ),
-        );
-      }
-    }
-    creditCards = clonedCards;
-
-    final clonedMicroExpenses = <MicroExpense>[];
-    for (final m in budget.microExpenses) {
-      try {
-        clonedMicroExpenses.add(MicroExpense.fromJson(m.toJson()));
-      } catch (_) {
-        clonedMicroExpenses.add(
-          MicroExpense(
-            id: m.id,
-            amount: m.amount,
-            category: m.category,
-            paymentMethod: m.paymentMethod,
-            createdAt: m.createdAt,
-          ),
-        );
-      }
-    }
-    microExpenses = clonedMicroExpenses;
-    microExpenseCategories = budget.microExpenseCategories.isNotEmpty
-        ? List<String>.from(budget.microExpenseCategories)
-        : List.from(kDefaultCategories);
-
-    _hasUnsavedBudgetChanges = true;
-    _writeDraftCache();
-    notifyListeners();
+    _loadDeepCopyOf(
+      budget,
+      monthName: target.isEmpty ? _currentMonthName : target,
+    );
   }
 
   // ── API ───────────────────────────────────────────────────────────────────
@@ -1032,7 +960,7 @@ class AppState extends ChangeNotifier {
       await _syncPendingOperations(refreshBudgets: false);
       savedBudgets = await apiService.getBudgets();
       _reportedServerMisconfiguration = false;
-      await _writeBudgetsCache(savedBudgets);
+      await _repo.writeBudgetsCache(savedBudgets);
     } catch (e) {
       final errorText = e.toString();
       if (errorText.contains('server-misconfiguration')) {
@@ -1046,7 +974,7 @@ class AppState extends ChangeNotifier {
       } else {
         debugPrint('Error loading budgets: $e');
       }
-      final cached = await _readBudgetsCache();
+      final cached = await _repo.readBudgetsCache();
       if (cached.isNotEmpty) {
         savedBudgets = cached;
       }
@@ -1065,7 +993,7 @@ class AppState extends ChangeNotifier {
     isLoadingMonth = true;
     notifyListeners();
     try {
-      final draft = await _readDraftCache();
+      final draft = await _repo.readDraft();
       await loadBudgets();
       if (savedBudgets.isNotEmpty) {
         // Ordenar por createdAt descendente y tomar el primero
@@ -1074,7 +1002,7 @@ class AppState extends ChangeNotifier {
         applyBudget(sorted.first);
       }
       if (draft != null) {
-        _applyDraft(draft);
+        _loadShallowCopyOf(draft, dirty: true);
       }
     } finally {
       isLoadingMonth = false;
@@ -1082,44 +1010,8 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void _applyDraft(MonthlyBudget draft) {
-    selectedBudgetDate = DateTime.now();
-    monthName = draft.monthName;
-    assets = List.from(draft.assets);
-    owed = List.from(draft.owed);
-    incomes = List.from(draft.incomes);
-    savingsPercent = draft.savingsPercent;
-    savings = List.from(draft.savings);
-    liabilities = List.from(draft.liabilities);
-    creditCards = List.from(draft.creditCards);
-    microExpenses = List.from(draft.microExpenses);
-    if (draft.microExpenseCategories.isNotEmpty) {
-      microExpenseCategories = List.from(draft.microExpenseCategories);
-    }
-    _hasUnsavedBudgetChanges = true;
-  }
-
   Future<bool> saveBudget() async {
-    final budget = MonthlyBudget(
-      monthName: monthName,
-      assets: assets,
-      owed: owed,
-      incomes: incomes,
-      savingsPercent: savingsPercent,
-      savings: savings,
-      liabilities: liabilities,
-      creditCards: creditCards,
-      microExpenses: microExpenses,
-      microExpenseCategories: microExpenseCategories,
-      totalAssets: totalAssets,
-      totalLiabilities: totalLiabilities,
-      netWorth: netWorth,
-      partialNetWorth: partialNetWorth,
-      createdAt: DateTime.now().toIso8601String(),
-      authorId: authService.currentUser?.uid,
-      authorName: authService.currentUser?.displayName,
-      authorEmail: authService.currentUser?.email,
-    );
+    final budget = _currentFormSnapshot();
     try {
       await apiService.saveBudget(budget);
       await _syncPendingOperations(refreshBudgets: false);
@@ -1127,17 +1019,17 @@ class AppState extends ChangeNotifier {
       lastSaveOk = true;
       lastSaveError = null;
       clearBudgetDirty(notify: false);
-      await _clearDraftCache();
+      await _repo.clearDraft();
       return true;
     } catch (e) {
       debugPrint('Error saving budget: $e');
       lastSaveOk = false;
       lastSaveError = e.toString();
-      await _enqueuePendingSave(budget);
+      await _repo.enqueueSave(budget);
       _upsertLocalBudget(budget);
-      await _writeBudgetsCache(savedBudgets);
+      await _repo.writeBudgetsCache(savedBudgets);
       clearBudgetDirty(notify: false);
-      await _clearDraftCache();
+      await _repo.clearDraft();
       notifyListeners();
       return false;
     }
@@ -1151,10 +1043,10 @@ class AppState extends ChangeNotifier {
   Future<bool> deleteBudget(MonthlyBudget budget) async {
     final monthSlug = budget.monthSlug;
     if (monthSlug == null || monthSlug.isEmpty) {
-      await _cancelPendingSaveForMonth(budget.monthName);
+      await _repo.cancelPendingSave(budget.monthName);
       final key = budget.monthName.trim().toLowerCase();
       savedBudgets.removeWhere((b) => b.monthName.trim().toLowerCase() == key);
-      await _writeBudgetsCache(savedBudgets);
+      await _repo.writeBudgetsCache(savedBudgets);
       notifyListeners();
       return true;
     }
@@ -1163,196 +1055,74 @@ class AppState extends ChangeNotifier {
       await apiService.deleteBudget(monthSlug);
       savedBudgets.removeWhere((b) => b.monthSlug == monthSlug);
       await _syncPendingOperations(refreshBudgets: false);
-      await _writeBudgetsCache(savedBudgets);
+      await _repo.writeBudgetsCache(savedBudgets);
       notifyListeners();
       return true;
     } catch (e) {
       debugPrint('Error deleting budget: $e');
       savedBudgets.removeWhere((b) => b.monthSlug == monthSlug);
-      await _enqueuePendingDelete(monthSlug);
-      await _writeBudgetsCache(savedBudgets);
+      await _repo.enqueueDelete(monthSlug, monthName: budget.monthName);
+      await _repo.writeBudgetsCache(savedBudgets);
       notifyListeners();
       return true;
     }
   }
 
-  Future<void> _cancelPendingSaveForMonth(String monthName) async {
-    final ops = await _readPendingOpsCache();
-    final monthKey = monthName.trim().toLowerCase();
-    ops.removeWhere((op) {
-      if (op['type'] != 'save') return false;
-      final rawBudget = op['budget'];
-      if (rawBudget is! Map) return false;
-      final pendingMonth = (rawBudget['monthName'] ?? '')
-          .toString()
-          .trim()
-          .toLowerCase();
-      return pendingMonth == monthKey;
-    });
-    await _writePendingOpsCache(ops);
-  }
-
-  Future<void> _writeBudgetsCache(List<MonthlyBudget> budgets) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final payload = budgets.map((b) => b.toJson()).toList();
-      await prefs.setString(_budgetsCacheKey, jsonEncode(payload));
-    } catch (e) {
-      debugPrint('Error writing budgets cache: $e');
-    }
-  }
-
-  Future<List<MonthlyBudget>> _readBudgetsCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_budgetsCacheKey);
-      if (raw == null || raw.isEmpty) return [];
-
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return [];
-
-      return decoded
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .map(MonthlyBudget.fromJson)
-          .toList();
-    } catch (e) {
-      debugPrint('Error reading budgets cache: $e');
-      return [];
-    }
-  }
-
   /// Instantánea del formulario actual (aún no guardado explícitamente).
   ///
-  /// Se escribe en cada edición para que un cierre repentino de la app no
-  /// pierda cambios que todavía no pasaron por el botón "Guardar" ni por el
-  /// autoguardado con debounce (que depende de red/autenticación).
+  /// Se escribe en cada edición como borrador para que un cierre repentino de
+  /// la app no pierda cambios que todavía no pasaron por el botón "Guardar" ni
+  /// por el autoguardado con debounce (que depende de red/autenticación).
   MonthlyBudget _currentFormSnapshot() {
-    return MonthlyBudget(
-      monthName: monthName,
-      assets: assets,
-      owed: owed,
-      incomes: incomes,
-      savingsPercent: savingsPercent,
-      savings: savings,
-      liabilities: liabilities,
-      creditCards: creditCards,
-      microExpenses: microExpenses,
-      microExpenseCategories: microExpenseCategories,
-      totalAssets: totalAssets,
-      totalLiabilities: totalLiabilities,
-      netWorth: netWorth,
-      partialNetWorth: partialNetWorth,
-      createdAt: DateTime.now().toIso8601String(),
-      authorId: authService.currentUser?.uid,
-      authorName: authService.currentUser?.displayName,
-      authorEmail: authService.currentUser?.email,
+    return _ownedByCurrentUser(
+      MonthlyBudget(
+        monthName: monthName,
+        assets: assets,
+        owed: owed,
+        incomes: incomes,
+        savingsPercent: savingsPercent,
+        savings: savings,
+        liabilities: liabilities,
+        creditCards: creditCards,
+        microExpenses: microExpenses,
+        microExpenseCategories: microExpenseCategories,
+        totalAssets: totalAssets,
+        totalLiabilities: totalLiabilities,
+        netWorth: netWorth,
+        partialNetWorth: partialNetWorth,
+        createdAt: DateTime.now().toIso8601String(),
+      ),
     );
   }
 
-  Future<void> _writeDraftCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _draftCacheKey,
-        jsonEncode(_currentFormSnapshot().toJson()),
-      );
-    } catch (e) {
-      debugPrint('Error writing draft cache: $e');
-    }
+  /// Copia de [b] a nombre del usuario actual. Descarta `id` y `monthSlug`
+  /// a propósito: la copia es un presupuesto nuevo para el backend (importado
+  /// o migrado), no el mismo documento.
+  MonthlyBudget _ownedByCurrentUser(MonthlyBudget b, {String? createdAt}) {
+    final user = authService.currentUser;
+    return MonthlyBudget(
+      monthName: b.monthName,
+      assets: b.assets,
+      owed: b.owed,
+      incomes: b.incomes,
+      savingsPercent: b.savingsPercent,
+      savings: b.savings,
+      liabilities: b.liabilities,
+      creditCards: b.creditCards,
+      microExpenses: b.microExpenses,
+      microExpenseCategories: b.microExpenseCategories,
+      totalAssets: b.totalAssets,
+      totalLiabilities: b.totalLiabilities,
+      netWorth: b.netWorth,
+      partialNetWorth: b.partialNetWorth,
+      createdAt: createdAt ?? b.createdAt,
+      authorId: user?.uid,
+      authorName: user?.displayName,
+      authorEmail: user?.email,
+    );
   }
 
-  Future<MonthlyBudget?> _readDraftCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_draftCacheKey);
-      if (raw == null || raw.isEmpty) return null;
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map) return null;
-      return MonthlyBudget.fromJson(Map<String, dynamic>.from(decoded));
-    } catch (e) {
-      debugPrint('Error reading draft cache: $e');
-      return null;
-    }
-  }
-
-  Future<void> _clearDraftCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_draftCacheKey);
-    } catch (e) {
-      debugPrint('Error clearing draft cache: $e');
-    }
-  }
-
-  Future<List<Map<String, dynamic>>> _readPendingOpsCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_pendingOpsCacheKey);
-      if (raw == null || raw.isEmpty) return [];
-
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return [];
-
-      return decoded
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
-    } catch (e) {
-      debugPrint('Error reading pending ops cache: $e');
-      return [];
-    }
-  }
-
-  Future<void> _writePendingOpsCache(List<Map<String, dynamic>> ops) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_pendingOpsCacheKey, jsonEncode(ops));
-      _pendingOpsCount = ops.length;
-      notifyListeners();
-    } catch (e) {
-      debugPrint('Error writing pending ops cache: $e');
-    }
-  }
-
-  Future<void> _enqueuePendingSave(MonthlyBudget budget) async {
-    final ops = await _readPendingOpsCache();
-    final monthKey = budget.monthName.trim().toLowerCase();
-    ops.removeWhere((op) {
-      if (op['type'] != 'save') return false;
-      final rawBudget = op['budget'];
-      if (rawBudget is! Map) return false;
-      final pendingMonth = (rawBudget['monthName'] ?? '')
-          .toString()
-          .trim()
-          .toLowerCase();
-      return pendingMonth == monthKey;
-    });
-    ops.add({
-      'type': 'save',
-      'budget': budget.toJson(),
-      'createdAt': DateTime.now().toIso8601String(),
-    });
-    await _writePendingOpsCache(ops);
-  }
-
-  Future<void> _enqueuePendingDelete(String monthSlug) async {
-    final ops = await _readPendingOpsCache();
-    ops.removeWhere((op) {
-      final type = op['type'];
-      if (type == 'delete' && op['monthSlug'] == monthSlug) return true;
-      if (type != 'save') return false;
-      final rawBudget = op['budget'];
-      if (rawBudget is! Map) return false;
-      return rawBudget['monthSlug'] == monthSlug;
-    });
-    ops.add({
-      'type': 'delete',
-      'monthSlug': monthSlug,
-      'createdAt': DateTime.now().toIso8601String(),
-    });
-    await _writePendingOpsCache(ops);
-  }
+  Future<void> _writeDraftCache() => _repo.writeDraft(_currentFormSnapshot());
 
   void _upsertLocalBudget(MonthlyBudget budget) {
     final key = budget.monthName.trim().toLowerCase();
@@ -1362,50 +1132,14 @@ class AppState extends ChangeNotifier {
 
   Future<int> _syncPendingOperations({required bool refreshBudgets}) async {
     if (_syncingPendingOps) return 0;
-
-    final ops = await _readPendingOpsCache();
-    if (ops.isEmpty) return 0;
+    if (await _repo.pendingCount() == 0) return 0;
 
     _syncingPendingOps = true;
     notifyListeners();
-    var processed = 0;
+    final int processed;
     try {
-      for (final op in ops) {
-        final type = (op['type'] ?? '').toString();
-        if (type == 'save') {
-          final rawBudget = op['budget'];
-          if (rawBudget is! Map) {
-            processed++;
-            continue;
-          }
-          final budget = MonthlyBudget.fromJson(
-            Map<String, dynamic>.from(rawBudget),
-          );
-          await apiService.saveBudget(budget);
-          processed++;
-          continue;
-        }
-
-        if (type == 'delete') {
-          final monthSlug = (op['monthSlug'] ?? '').toString();
-          if (monthSlug.isEmpty) {
-            processed++;
-            continue;
-          }
-          await apiService.deleteBudget(monthSlug);
-          processed++;
-          continue;
-        }
-
-        processed++;
-      }
-    } catch (e) {
-      debugPrint('Pending sync paused: $e');
+      processed = await _repo.syncPending();
     } finally {
-      final remaining = processed >= ops.length
-          ? <Map<String, dynamic>>[]
-          : ops.sublist(processed);
-      await _writePendingOpsCache(remaining);
       _syncingPendingOps = false;
       notifyListeners();
     }
@@ -1413,7 +1147,7 @@ class AppState extends ChangeNotifier {
     if (refreshBudgets && processed > 0) {
       try {
         savedBudgets = await apiService.getBudgets();
-        await _writeBudgetsCache(savedBudgets);
+        await _repo.writeBudgetsCache(savedBudgets);
         notifyListeners();
       } catch (e) {
         debugPrint('Error refreshing budgets after pending sync: $e');
@@ -1432,29 +1166,6 @@ class AppState extends ChangeNotifier {
       b.netWorth.toStringAsFixed(2),
       b.partialNetWorth.toStringAsFixed(2),
     ].join('|');
-  }
-
-  MonthlyBudget _copyForCurrentUser(MonthlyBudget b) {
-    return MonthlyBudget(
-      monthName: b.monthName,
-      assets: b.assets,
-      owed: b.owed,
-      incomes: b.incomes,
-      savingsPercent: b.savingsPercent,
-      savings: b.savings,
-      liabilities: b.liabilities,
-      creditCards: b.creditCards,
-      microExpenses: b.microExpenses,
-      microExpenseCategories: b.microExpenseCategories,
-      totalAssets: b.totalAssets,
-      totalLiabilities: b.totalLiabilities,
-      netWorth: b.netWorth,
-      partialNetWorth: b.partialNetWorth,
-      createdAt: b.createdAt,
-      authorId: authService.currentUser?.uid,
-      authorName: authService.currentUser?.displayName,
-      authorEmail: authService.currentUser?.email,
-    );
   }
 
   Future<int> linkAnonymousWithGoogleAndMigrateBudgets() async {
@@ -1480,7 +1191,7 @@ class AppState extends ChangeNotifier {
         final key = _budgetMergeKey(b);
         if (existing.contains(key)) continue;
         try {
-          await apiService.saveBudget(_copyForCurrentUser(b));
+          await apiService.saveBudget(_ownedByCurrentUser(b));
           existing.add(key);
           migrated++;
         } catch (e) {
@@ -1493,401 +1204,25 @@ class AppState extends ChangeNotifier {
     return migrated;
   }
 
-  // ── Share/Import Budget Functions ───────────────────────────────────────────
-  String exportBudgetToText(MonthlyBudget budget) {
-    final buffer = StringBuffer();
-    
-    buffer.writeln('=== PRESUPUESTO: ${budget.monthName} ===');
-    buffer.writeln('Balance neto: ${formatCurrencyFull(budget.netWorth)}');
-    buffer.writeln('');
-    
-    // Activos
-    buffer.writeln('💰 ACTIVOS:');
-    for (final asset in budget.assets) {
-      if (asset.amount > 0) {
-        buffer.writeln('  ${asset.name}: ${formatCurrencyFull(asset.amount)}');
-      }
-    }
-    
-    // Me deben
-    buffer.writeln('');
-    buffer.writeln('📥 ME DEBEN:');
-    for (final owed in budget.owed) {
-      if (owed.amount > 0) {
-        buffer.writeln('  ${owed.name}: ${formatCurrencyFull(owed.amount)}');
-      }
-    }
-    
-    // Gastos fijos
-    buffer.writeln('');
-    buffer.writeln('💸 GASTOS FIJOS:');
-    for (final liability in budget.liabilities) {
-      if (liability is Liability && liability.amount > 0) {
-        buffer.writeln('  ${liability.name}: ${formatCurrencyFull(liability.amount)}');
-      }
-    }
-    
-    // Tarjetas de crédito
-    buffer.writeln('');
-    buffer.writeln('💳 TARJETAS DE CRÉDITO:');
-    for (final card in budget.creditCards) {
-      if (card.creditLimit > 0 || card.paymentTotal > 0) {
-        buffer.writeln('  ${card.name}:');
-        buffer.writeln('    Límite: ${formatCurrencyFull(card.creditLimit)}');
-        buffer.writeln('    Saldo: ${formatCurrencyFull(card.balance)}');
-        buffer.writeln('    Pago total: ${formatCurrencyFull(card.paymentTotal)}');
-        buffer.writeln('    Pago mínimo: ${formatCurrencyFull(card.minimum)}');
-      }
-    }
-    
-    // Gastos hormiga
-    if (budget.microExpenses.isNotEmpty) {
-      buffer.writeln('');
-      buffer.writeln('🐜 GASTOS HORMIGA:');
-      for (final expense in budget.microExpenses) {
-        if (expense.amount > 0) {
-          final dateStr = DateFormat('dd/MM/yyyy').format(expense.createdAt);
-          buffer.writeln('  ${dateStr} - ${expense.category}: ${formatCurrencyFull(expense.amount)} (${expense.paymentMethod})');
-        }
-      }
-    }
-    
-    // Resumen
-    buffer.writeln('');
-    buffer.writeln('📊 RESUMEN:');
-    buffer.writeln('  Total activos: ${formatCurrencyFull(budget.totalAssets)}');
-    buffer.writeln('  Total gastos: ${formatCurrencyFull(budget.totalLiabilities)}');
-    buffer.writeln('  Balance neto: ${formatCurrencyFull(budget.netWorth)}');
-    
-    // Footer
-    buffer.writeln('');
-    buffer.writeln('---');
-    buffer.writeln('Exportado desde Finanzas Personales');
-    
-    return buffer.toString();
-  }
+  // ── Compartir / importar (formato en BudgetCodec) ──────────────────────────
+  String exportBudgetToText(MonthlyBudget budget) => BudgetCodec.toText(budget);
 
   Future<MonthlyBudget?> importBudgetFromText(String text) async {
-    try {
-      // Crear un presupuesto básico desde el texto
-      // Esta es una implementación simplificada que parsea el formato de texto
-      
-      final lines = text.split('\n');
-      final assets = <BudgetItem>[];
-      final owed = <BudgetItem>[];
-      final liabilities = <dynamic>[];
-      final creditCards = <CreditCard>[];
-      final microExpenses = <MicroExpense>[];
-      
-      String? monthName;
-      String currentSection = '';
-      
-      for (final line in lines) {
-        final trimmed = line.trim();
-        
-        // Detectar sección
-        if (trimmed.contains('PRESUPUESTO:')) {
-          monthName = trimmed.split('PRESUPUESTO:')[1].trim().replaceAll('===', '').trim();
-          continue;
-        }
-        
-        if (trimmed.contains('ACTIVOS:')) {
-          currentSection = 'assets';
-          continue;
-        }
-        
-        if (trimmed.contains('ME DEBEN:')) {
-          currentSection = 'owed';
-          continue;
-        }
-        
-        if (trimmed.contains('GASTOS FIJOS:')) {
-          currentSection = 'liabilities';
-          continue;
-        }
-        
-        if (trimmed.contains('TARJETAS DE CRÉDITO:')) {
-          currentSection = 'creditCards';
-          continue;
-        }
-        
-        if (trimmed.contains('GASTOS HORMIGA:')) {
-          currentSection = 'microExpenses';
-          continue;
-        }
-
-        if (trimmed.contains('RESUMEN:')) {
-          // Cierra cualquier sección anterior para que las líneas del
-          // resumen (Total activos, Total gastos, Balance neto) no se
-          // interpreten como datos de la última sección vista.
-          currentSection = '';
-          continue;
-        }
-
-        // Parsear líneas según la sección actual
-        if (trimmed.isEmpty || trimmed.startsWith('---') || trimmed.contains('RESUMEN') || trimmed.contains('Exportado')) {
-          continue;
-        }
-        
-        if (currentSection == 'assets' && trimmed.contains(':')) {
-          final parts = trimmed.split(':');
-          if (parts.length >= 2) {
-            final name = parts[0].trim();
-            final amountStr = parts[1].trim().replaceAll('\$', '').replaceAll('.', '').replaceAll(',', '.');
-            final amount = double.tryParse(amountStr) ?? 0;
-            if (name.isNotEmpty && amount > 0) {
-              assets.add(BudgetItem(
-                id: DateTime.now().millisecondsSinceEpoch.toString(),
-                name: name,
-                amount: amount,
-              ));
-            }
-          }
-        }
-        
-        if (currentSection == 'owed' && trimmed.contains(':')) {
-          final parts = trimmed.split(':');
-          if (parts.length >= 2) {
-            final name = parts[0].trim();
-            final amountStr = parts[1].trim().replaceAll('\$', '').replaceAll('.', '').replaceAll(',', '.');
-            final amount = double.tryParse(amountStr) ?? 0;
-            if (name.isNotEmpty && amount > 0) {
-              owed.add(BudgetItem(
-                id: DateTime.now().millisecondsSinceEpoch.toString(),
-                name: name,
-                amount: amount,
-              ));
-            }
-          }
-        }
-        
-        if (currentSection == 'liabilities' && trimmed.contains(':')) {
-          final parts = trimmed.split(':');
-          if (parts.length >= 2) {
-            final name = parts[0].trim();
-            final amountStr = parts[1].trim().replaceAll('\$', '').replaceAll('.', '').replaceAll(',', '.');
-            final amount = double.tryParse(amountStr) ?? 0;
-            if (name.isNotEmpty && amount > 0) {
-              liabilities.add(Liability(
-                id: DateTime.now().millisecondsSinceEpoch.toString(),
-                name: name,
-                amount: amount,
-              ));
-            }
-          }
-        }
-        
-        if (currentSection == 'creditCards' && trimmed.contains(':')) {
-          // Formato exportado (exportBudgetToText):
-          //   Tarjeta N:
-          //     Límite: $x
-          //     Saldo: $x
-          //     Pago total: $x
-          //     Pago mínimo: $x
-          final parts = trimmed.split(':');
-          final label = parts[0].trim();
-          final valueStr = parts.length > 1 ? parts[1].trim() : '';
-          const fieldsByLabel = {
-            'límite': 'creditLimit',
-            'limite': 'creditLimit',
-            'saldo': 'balance',
-            'pago total': 'paymentTotal',
-            'pago mínimo': 'minimum',
-            'pago minimo': 'minimum',
-          };
-          final field = fieldsByLabel[label.toLowerCase()];
-          if (field != null && creditCards.isNotEmpty) {
-            final amountStr = valueStr
-                .replaceAll('\$', '')
-                .replaceAll('.', '')
-                .replaceAll(',', '.');
-            final amount = double.tryParse(amountStr) ?? 0;
-            final card = creditCards.last;
-            switch (field) {
-              case 'creditLimit':
-                card.creditLimit = amount;
-                break;
-              case 'balance':
-                card.balance = amount;
-                break;
-              case 'paymentTotal':
-                card.paymentTotal = amount;
-                break;
-              case 'minimum':
-                card.minimum = amount;
-                break;
-            }
-          } else if (field == null && label.isNotEmpty) {
-            // Línea con el nombre de la tarjeta (ej: "Tarjeta N:").
-            creditCards.add(CreditCard(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              name: label,
-              creditLimit: 0,
-              balance: 0,
-              minimum: 0,
-              paymentTotal: 0,
-            ));
-          }
-        }
-
-        if (currentSection == 'microExpenses' && trimmed.contains('-')) {
-          // Formato: "dd/MM/yyyy - Categoria: $cantidad (método)"
-          try {
-            final parts = trimmed.split('-');
-            if (parts.length >= 2) {
-              final expensePart = parts[1].trim();
-              final expenseParts = expensePart.split(':');
-              if (expenseParts.length >= 2) {
-                final category = expenseParts[0].trim();
-                final amountMethodPart = expenseParts[1].trim();
-                final amountMatch = RegExp(r'[\d.,]+').firstMatch(amountMethodPart);
-                if (amountMatch != null) {
-                  final amountStr = amountMatch.group(0)!.replaceAll('\$', '').replaceAll('.', '').replaceAll(',', '.');
-                  final amount = double.tryParse(amountStr) ?? 0;
-                  
-                  // Extraer método de pago
-                  final methodMatch = RegExp(r'\(([^)]+)\)').firstMatch(amountMethodPart);
-                  final paymentMethod = methodMatch?.group(1) ?? 'Efectivo';
-                  
-                  if (category.isNotEmpty && amount > 0) {
-                    microExpenses.add(MicroExpense(
-                      id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      amount: amount,
-                      category: category,
-                      paymentMethod: paymentMethod,
-                      createdAt: DateTime.now(),
-                    ));
-                  }
-                }
-              }
-            }
-          } catch (e) {
-            debugPrint('Error parsing micro expense line: $e');
-          }
-        }
-      }
-      
-      // Si no se pudo importar nada, retornar null
-      if (assets.isEmpty && owed.isEmpty && liabilities.isEmpty && microExpenses.isEmpty) {
-        return null;
-      }
-      
-      // Crear el presupuesto importado
-      final importedBudget = MonthlyBudget(
-        monthName: monthName ?? _currentMonthName,
-        assets: assets.isNotEmpty ? assets : [
-          BudgetItem(id: '1', name: 'Nequi', amount: 0),
-          BudgetItem(id: '2', name: 'Uala', amount: 0),
-          BudgetItem(id: '3', name: 'Davivienda', amount: 0),
-          BudgetItem(id: '4', name: 'Efectivo', amount: 0),
-        ],
-        owed: owed.isNotEmpty ? owed : [BudgetItem(id: '5', name: 'Me deben', amount: 0)],
-        liabilities: liabilities.isNotEmpty ? liabilities : [
-          Liability(id: '8', name: 'Moto', amount: 0),
-          Liability(id: '9', name: 'Arriendo', amount: 0),
-          Liability(id: '10', name: 'Servicios', amount: 0),
-          Liability(id: '11', name: 'Mercado', amount: 0),
-        ],
-        creditCards: creditCards.isNotEmpty ? creditCards : [
-          CreditCard(
-            id: '6',
-            name: 'Tarjeta N',
-            creditLimit: 0,
-            balance: 0,
-            minimum: 0,
-            paymentTotal: 0,
-          ),
-        ],
-        microExpenses: microExpenses,
-        microExpenseCategories: List.from(kDefaultCategories),
-        totalAssets: assets.fold(0.0, (sum, a) => sum + a.amount) + owed.fold(0.0, (sum, o) => sum + o.amount),
-        totalLiabilities: liabilities.fold(0.0, (sum, l) => sum + (l is Liability ? l.amount : 0)) + 
-                        creditCards.fold(0.0, (sum, c) => sum + c.paymentTotal) +
-                        microExpenses.fold(0.0, (sum, m) => sum + m.amount),
-        netWorth: 0, // Se recalculará
-        partialNetWorth: 0, // Se recalculará
-        createdAt: DateTime.now().toIso8601String(),
-        authorId: authService.currentUser?.uid,
-        authorName: authService.currentUser?.displayName,
-        authorEmail: authService.currentUser?.email,
-      );
-      
-      // Recalcular net worth
-      final finalNetWorth = importedBudget.totalAssets - importedBudget.totalLiabilities;
-      final finalPartialNetWorth = importedBudget.totalAssets - 
-                                   (liabilities.fold(0.0, (sum, l) => sum + (l is Liability ? l.amount : 0)) + 
-                                    creditCards.fold(0.0, (sum, c) => sum + c.minimum) +
-                                    microExpenses.fold(0.0, (sum, m) => sum + m.amount));
-      
-      return MonthlyBudget(
-        monthName: importedBudget.monthName,
-        assets: importedBudget.assets,
-        owed: importedBudget.owed,
-        liabilities: importedBudget.liabilities,
-        creditCards: importedBudget.creditCards,
-        microExpenses: importedBudget.microExpenses,
-        microExpenseCategories: importedBudget.microExpenseCategories,
-        totalAssets: importedBudget.totalAssets,
-        totalLiabilities: importedBudget.totalLiabilities,
-        netWorth: finalNetWorth,
-        partialNetWorth: finalPartialNetWorth,
-        createdAt: importedBudget.createdAt,
-        authorId: importedBudget.authorId,
-        authorName: importedBudget.authorName,
-        authorEmail: importedBudget.authorEmail,
-      );
-      
-    } catch (e) {
-      debugPrint('Error importing budget from text: $e');
-      return null;
-    }
+    final parsed = BudgetCodec.fromText(
+      text,
+      fallbackMonthName: _currentMonthName,
+    );
+    return parsed == null ? null : _ownedByCurrentUser(parsed);
   }
 
-  String exportBudgetToJson(MonthlyBudget budget) {
-    final exportData = {
-      'version': '1.0',
-      'exportedAt': DateTime.now().toIso8601String(),
-      'budget': budget.toJson(),
-    };
-    return jsonEncode(exportData);
-  }
+  String exportBudgetToJson(MonthlyBudget budget) => BudgetCodec.toJson(budget);
 
   Future<MonthlyBudget?> importBudgetFromJson(String jsonStr) async {
-    try {
-      final decoded = jsonDecode(jsonStr);
-      if (decoded is! Map) return null;
-      
-      final budgetData = decoded['budget'];
-      if (budgetData is! Map) return null;
-      
-      final budget = MonthlyBudget.fromJson(Map<String, dynamic>.from(budgetData));
-      
-      // Asignar el usuario actual como autor
-      final importedBudget = MonthlyBudget(
-        monthName: budget.monthName,
-        assets: budget.assets,
-        owed: budget.owed,
-        incomes: budget.incomes,
-        savingsPercent: budget.savingsPercent,
-        savings: budget.savings,
-        liabilities: budget.liabilities,
-        creditCards: budget.creditCards,
-        microExpenses: budget.microExpenses,
-        microExpenseCategories: budget.microExpenseCategories,
-        totalAssets: budget.totalAssets,
-        totalLiabilities: budget.totalLiabilities,
-        netWorth: budget.netWorth,
-        partialNetWorth: budget.partialNetWorth,
-        createdAt: DateTime.now().toIso8601String(),
-        authorId: authService.currentUser?.uid,
-        authorName: authService.currentUser?.displayName,
-        authorEmail: authService.currentUser?.email,
-      );
-      
-      return importedBudget;
-    } catch (e) {
-      debugPrint('Error importing budget from JSON: $e');
-      return null;
-    }
+    final parsed = BudgetCodec.fromJson(jsonStr);
+    if (parsed == null) return null;
+    return _ownedByCurrentUser(
+      parsed,
+      createdAt: DateTime.now().toIso8601String(),
+    );
   }
 }

@@ -13,6 +13,7 @@ class DayFilterBar extends StatelessWidget {
   final bool canGoNext;
 
   const DayFilterBar({
+    super.key,
     required this.label,
     required this.onPrevious,
     required this.onNext,
@@ -97,4 +98,3 @@ class DayFilterBar extends StatelessWidget {
     );
   }
 }
-

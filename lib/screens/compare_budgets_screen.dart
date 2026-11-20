@@ -89,9 +89,10 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                ..._metrics(_before!, _after!).map(
-                  (m) => _MetricCard(metric: m),
-                ),
+                ..._metrics(
+                  _before!,
+                  _after!,
+                ).map((m) => _MetricCard(metric: m)),
                 const SizedBox(height: 8),
                 _CategoryComparison(before: _before!, after: _after!),
               ],
@@ -99,7 +100,10 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
     );
   }
 
-  Future<void> _pick(List<MonthlyBudget> budgets, {required bool isBefore}) async {
+  Future<void> _pick(
+    List<MonthlyBudget> budgets, {
+    required bool isBefore,
+  }) async {
     final current = isBefore ? _before : _after;
     final picked = await showModalBottomSheet<MonthlyBudget>(
       context: context,
@@ -153,13 +157,16 @@ class _Metric {
 
   /// Si subir es bueno (activos, balance) o malo (gastos).
   final bool higherIsBetter;
-  const _Metric(this.label, this.before, this.after, {required this.higherIsBetter});
+  const _Metric(
+    this.label,
+    this.before,
+    this.after, {
+    required this.higherIsBetter,
+  });
 }
 
-double _fixedExpenses(MonthlyBudget b) => b.liabilities.fold(
-  0.0,
-  (sum, l) => l is Liability ? sum + l.amount : sum,
-);
+double _fixedExpenses(MonthlyBudget b) =>
+    b.liabilities.fold(0.0, (sum, l) => l is Liability ? sum + l.amount : sum);
 
 double _cardPayments(MonthlyBudget b) =>
     b.creditCards.fold(0.0, (sum, c) => sum + c.paymentTotal);
@@ -170,9 +177,24 @@ double _microTotal(MonthlyBudget b) =>
 List<_Metric> _metrics(MonthlyBudget a, MonthlyBudget b) => [
   _Metric('Balance neto', a.netWorth, b.netWorth, higherIsBetter: true),
   _Metric('Activos', a.totalAssets, b.totalAssets, higherIsBetter: true),
-  _Metric('Gastos fijos', _fixedExpenses(a), _fixedExpenses(b), higherIsBetter: false),
-  _Metric('Pago tarjetas', _cardPayments(a), _cardPayments(b), higherIsBetter: false),
-  _Metric('Gastos hormiga', _microTotal(a), _microTotal(b), higherIsBetter: false),
+  _Metric(
+    'Gastos fijos',
+    _fixedExpenses(a),
+    _fixedExpenses(b),
+    higherIsBetter: false,
+  ),
+  _Metric(
+    'Pago tarjetas',
+    _cardPayments(a),
+    _cardPayments(b),
+    higherIsBetter: false,
+  ),
+  _Metric(
+    'Gastos hormiga',
+    _microTotal(a),
+    _microTotal(b),
+    higherIsBetter: false,
+  ),
   _Metric('Ingresos fijos', a.totalIncome, b.totalIncome, higherIsBetter: true),
   _Metric('Ahorro', a.plannedSavings, b.plannedSavings, higherIsBetter: true),
 ];
@@ -198,10 +220,7 @@ class _BudgetPicker extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(color: kTextSoft, fontSize: 11),
-            ),
+            Text(label, style: const TextStyle(color: kTextSoft, fontSize: 11)),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -254,12 +273,14 @@ class _DeltaChip extends StatelessWidget {
     }
     final good = (delta > 0) == higherIsBetter;
     final color = good ? kSuccess : kDanger;
-    final pct = before.abs() >= 1 ? ' (${(delta / before.abs() * 100).toStringAsFixed(0)}%)' : '';
+    final pct = before.abs() >= 1
+        ? ' (${(delta / before.abs() * 100).toStringAsFixed(0)}%)'
+        : '';
     final sign = delta > 0 ? '+' : '−';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -387,12 +408,18 @@ class _CategoryComparison extends StatelessWidget {
                       children: [
                         Text(
                           c,
-                          style: const TextStyle(color: kTextMain, fontSize: 13),
+                          style: const TextStyle(
+                            color: kTextMain,
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${formatCurrency(a[c] ?? 0)} → ${formatCurrency(b[c] ?? 0)}',
-                          style: const TextStyle(color: kTextSoft, fontSize: 11.5),
+                          style: const TextStyle(
+                            color: kTextSoft,
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),

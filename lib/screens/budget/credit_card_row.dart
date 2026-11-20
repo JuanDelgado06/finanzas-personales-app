@@ -12,7 +12,7 @@ class _CardTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.025)
+      ..color = Colors.white.withValues(alpha: 0.025)
       ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
@@ -31,10 +31,10 @@ class _CardTexturePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withOpacity(0.07),
+          Colors.white.withValues(alpha: 0.07),
           Colors.transparent,
           Colors.transparent,
-          Colors.white.withOpacity(0.03),
+          Colors.white.withValues(alpha: 0.03),
         ],
         stops: const [0.0, 0.35, 0.65, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -57,6 +57,7 @@ class CreditCardRow extends StatefulWidget {
   final VoidCallback onRemove;
 
   const CreditCardRow({
+    super.key,
     required this.index,
     required this.item,
     required this.onRemove,
@@ -161,11 +162,6 @@ class CreditCardRowState extends State<CreditCardRow> {
     final last4 = numericId.length >= 4
         ? numericId.substring(numericId.length - 4)
         : numericId.padLeft(4, '0');
-    const plateDark = Color(0xFF050607);
-    const plateMid = Color(0xFF121417);
-    const metal = Color(0xFFBAC1CB);
-    const softMetal = Color(0xFF7D8592);
-    const whiteInk = Color(0xFFECEFF3);
 
     return Column(
       children: [
@@ -189,7 +185,7 @@ class CreditCardRowState extends State<CreditCardRow> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.55),
+                  color: Colors.black.withValues(alpha: 0.55),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -231,7 +227,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                               width: 28,
                               height: 28,
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.15),
+                                color: Colors.red.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(7),
                               ),
                               child: Center(
@@ -270,7 +266,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                                       shape: BoxShape.circle,
                                       color: const Color(
                                         0xFFF79E1B,
-                                      ).withOpacity(0.85),
+                                      ).withValues(alpha: 0.85),
                                     ),
                                   ),
                                 ),
@@ -352,7 +348,9 @@ class CreditCardRowState extends State<CreditCardRow> {
                               child: LinearProgressIndicator(
                                 value: (utilization / 100).toDouble(),
                                 minHeight: 3,
-                                backgroundColor: Colors.white.withOpacity(0.1),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.1,
+                                ),
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   utilization > 80
                                       ? Colors.red.shade400

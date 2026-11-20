@@ -9,6 +9,7 @@ class AmountInput extends StatefulWidget {
   final ValueChanged<double> onChanged;
   final bool compact;
   const AmountInput({
+    super.key,
     required this.initial,
     required this.onChanged,
     this.compact = false,
@@ -22,9 +23,7 @@ class AmountInputState extends State<AmountInput> {
   @override
   void initState() {
     super.initState();
-    _ctrl = TextEditingController(
-      text: formatAmountInput(widget.initial),
-    );
+    _ctrl = TextEditingController(text: formatAmountInput(widget.initial));
   }
 
   @override
@@ -87,6 +86,7 @@ class NameInput extends StatefulWidget {
   final String hint;
   final ValueChanged<String> onChanged;
   const NameInput({
+    super.key,
     required this.initial,
     required this.hint,
     required this.onChanged,
@@ -156,6 +156,7 @@ class DayInput extends StatefulWidget {
   final String hint;
   final ValueChanged<int?> onChanged;
   const DayInput({
+    super.key,
     required this.initial,
     required this.hint,
     required this.onChanged,
@@ -234,7 +235,7 @@ class DayInputState extends State<DayInput> {
 
 class RemoveBtn extends StatelessWidget {
   final VoidCallback onTap;
-  const RemoveBtn({required this.onTap});
+  const RemoveBtn({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -244,9 +245,9 @@ class RemoveBtn extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: kDanger.withOpacity(0.08),
+          color: kDanger.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: kDanger.withOpacity(0.25)),
+          border: Border.all(color: kDanger.withValues(alpha: 0.25)),
         ),
         child: const PhosphorIcon(
           PhosphorIconsLight.trash,

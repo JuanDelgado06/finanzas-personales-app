@@ -43,7 +43,7 @@ class SavingsPlan extends StatelessWidget {
               activeTrackColor: kSaving,
               inactiveTrackColor: kLine,
               thumbColor: kSaving,
-              overlayColor: kSaving.withOpacity(0.12),
+              overlayColor: kSaving.withValues(alpha: 0.12),
               trackHeight: 3,
             ),
             child: Slider(

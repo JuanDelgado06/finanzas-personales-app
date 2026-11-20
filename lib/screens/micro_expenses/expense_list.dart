@@ -112,6 +112,7 @@ class GroupedExpenseList extends StatefulWidget {
   final AppState state;
   final List<int> expenseIndexes;
   const GroupedExpenseList({
+    super.key,
     required this.state,
     required this.expenseIndexes,
   });
@@ -321,7 +322,7 @@ class _CategoryHeaderTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: kAccent.withOpacity(0.12),
+                  color: kAccent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: PhosphorIcon(
@@ -375,4 +376,3 @@ class _CategoryHeaderTile extends StatelessWidget {
     );
   }
 }
-

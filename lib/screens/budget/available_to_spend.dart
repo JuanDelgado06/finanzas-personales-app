@@ -23,9 +23,9 @@ class AvailableToSpendStrip extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: kSaving.withOpacity(0.07),
+        color: kSaving.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kSaving.withOpacity(0.22)),
+        border: Border.all(color: kSaving.withValues(alpha: 0.22)),
       ),
       child: Row(
         children: [

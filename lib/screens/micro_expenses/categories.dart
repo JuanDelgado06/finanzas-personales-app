@@ -5,7 +5,7 @@ import '../../theme/app_theme.dart';
 
 class CategoriesRow extends StatelessWidget {
   final AppState state;
-  const CategoriesRow({required this.state});
+  const CategoriesRow({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,7 @@ class CategoriesRow extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: kAccent.withOpacity(0.15),
+                color: kAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const PhosphorIcon(
@@ -126,7 +126,7 @@ class _CategoriesSheet extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: kAccent.withOpacity(0.15),
+                        color: kAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Row(

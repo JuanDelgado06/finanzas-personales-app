@@ -80,6 +80,7 @@ class LiabilityRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   const LiabilityRow({
+    super.key,
     required this.index,
     required this.item,
     required this.onRemove,
@@ -121,4 +122,3 @@ class LiabilityRow extends StatelessWidget {
     );
   }
 }
-

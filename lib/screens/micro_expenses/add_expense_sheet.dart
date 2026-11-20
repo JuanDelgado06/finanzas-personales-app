@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../utils/amount_format.dart';
-import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -9,7 +8,7 @@ import 'category_icon.dart';
 class AddExpenseSheet extends StatefulWidget {
   final AppState state;
   final int? editIndex;
-  const AddExpenseSheet({required this.state, this.editIndex});
+  const AddExpenseSheet({super.key, required this.state, this.editIndex});
 
   @override
   State<AddExpenseSheet> createState() => AddExpenseSheetState();
@@ -29,9 +28,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
         : ['Efectivo'];
     if (widget.editIndex != null) {
       final item = widget.state.microExpenses[widget.editIndex!];
-      _amountCtrl = TextEditingController(
-        text: formatAmountInput(item.amount),
-      );
+      _amountCtrl = TextEditingController(text: formatAmountInput(item.amount));
       _selectedCategory = cats.contains(item.category)
           ? item.category
           : cats.first;
@@ -188,7 +185,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                       height: 2,
                       width: 120,
                       decoration: BoxDecoration(
-                        color: kAccent.withOpacity(0.4),
+                        color: kAccent.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(1),
                       ),
                     ),

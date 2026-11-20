@@ -5,7 +5,7 @@ import '../../theme/app_theme.dart';
 
 class MonthInput extends StatefulWidget {
   final AppState state;
-  const MonthInput({required this.state});
+  const MonthInput({super.key, required this.state});
   @override
   State<MonthInput> createState() => MonthInputState();
 }
@@ -73,11 +73,11 @@ class MonthInputState extends State<MonthInput> {
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isFocused ? kAccent.withOpacity(0.45) : kLineSoft,
+          color: isFocused ? kAccent.withValues(alpha: 0.45) : kLineSoft,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.22),
+            color: Colors.black.withValues(alpha: 0.22),
             blurRadius: 14,
             offset: const Offset(0, 8),
           ),
@@ -92,9 +92,9 @@ class MonthInputState extends State<MonthInput> {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: kAccent.withOpacity(0.12),
+                  color: kAccent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: kAccent.withOpacity(0.18)),
+                  border: Border.all(color: kAccent.withValues(alpha: 0.18)),
                 ),
                 child: const Center(
                   child: PhosphorIcon(
@@ -125,7 +125,7 @@ class MonthInputState extends State<MonthInput> {
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.06),
+                      color: Colors.white.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Center(

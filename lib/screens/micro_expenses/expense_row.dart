@@ -14,6 +14,7 @@ class MicroExpenseRow extends StatelessWidget {
   final bool isLastInGroup;
   final AppState state;
   const MicroExpenseRow({
+    super.key,
     required this.index,
     required this.item,
     required this.category,
@@ -184,7 +185,7 @@ class MicroExpenseRow extends StatelessWidget {
                         Text(
                           _formatExpenseDate(context, item.createdAt),
                           style: TextStyle(
-                            color: kTextSoft.withOpacity(0.85),
+                            color: kTextSoft.withValues(alpha: 0.85),
                             fontSize: 11,
                           ),
                         ),

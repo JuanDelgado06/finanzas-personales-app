@@ -15,6 +15,7 @@ class Section extends StatefulWidget {
   final bool initiallyExpanded;
 
   const Section({
+    super.key,
     required this.title,
     this.subtitle,
     required this.iconData,
@@ -50,7 +51,7 @@ class SectionState extends State<Section> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(width: 4, color: widget.iconColor.withOpacity(0.7)),
+            Container(width: 4, color: widget.iconColor.withValues(alpha: 0.7)),
             Expanded(
               child: Column(
                 children: [
@@ -168,7 +169,7 @@ class _AddBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: kAccent.withOpacity(0.15),
+          color: kAccent.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(

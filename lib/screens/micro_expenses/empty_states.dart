@@ -7,7 +7,7 @@ import 'actions.dart';
 
 class EmptyMicroState extends StatelessWidget {
   final AppState state;
-  const EmptyMicroState({required this.state});
+  const EmptyMicroState({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class EmptyMicroState extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: kAccent.withOpacity(0.12),
+              color: kAccent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const PhosphorIcon(
@@ -77,7 +77,11 @@ class EmptyDayState extends StatelessWidget {
   final String dateLabel;
   final VoidCallback onAddExpense;
 
-  const EmptyDayState({required this.dateLabel, required this.onAddExpense});
+  const EmptyDayState({
+    super.key,
+    required this.dateLabel,
+    required this.onAddExpense,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -132,4 +136,3 @@ class EmptyDayState extends StatelessWidget {
     );
   }
 }
-

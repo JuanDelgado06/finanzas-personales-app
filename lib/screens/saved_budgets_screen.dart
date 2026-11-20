@@ -48,19 +48,14 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
             TextButton.icon(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const CompareBudgetsScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const CompareBudgetsScreen()),
               ),
               icon: const PhosphorIcon(
                 PhosphorIconsLight.arrowsLeftRight,
                 color: kAccent,
                 size: 18,
               ),
-              label: const Text(
-                'Comparar',
-                style: TextStyle(color: kAccent),
-              ),
+              label: const Text('Comparar', style: TextStyle(color: kAccent)),
             ),
           IconButton(
             icon: const PhosphorIcon(
@@ -112,7 +107,8 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
                     ),
                     onLoad: () =>
                         _loadBudget(context, state, state.savedBudgets[index]),
-                    onShare: () => _shareBudget(context, state, state.savedBudgets[index]),
+                    onShare: () =>
+                        _shareBudget(context, state, state.savedBudgets[index]),
                   );
                 },
               ),
@@ -297,7 +293,10 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     }
   }
 
-  Future<void> _importBudgetFromFile(BuildContext context, AppState state) async {
+  Future<void> _importBudgetFromFile(
+    BuildContext context,
+    AppState state,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
 
     final file = await FilePicker.pickFile(
@@ -372,7 +371,7 @@ class _EmptyState extends StatelessWidget {
         children: [
           PhosphorIcon(
             PhosphorIconsLight.folderOpen,
-            color: kTextSoft.withOpacity(0.4),
+            color: kTextSoft.withValues(alpha: 0.4),
             size: 64,
           ),
           const SizedBox(height: 16),
@@ -417,8 +416,8 @@ class _BudgetCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: cardDecoration(
           borderColor: isPositive
-              ? kSuccess.withOpacity(0.25)
-              : kDanger.withOpacity(0.25),
+              ? kSuccess.withValues(alpha: 0.25)
+              : kDanger.withValues(alpha: 0.25),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,7 +474,7 @@ class _BudgetCard extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: kAccent.withOpacity(0.1),
+                      color: kAccent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Center(
@@ -495,7 +494,7 @@ class _BudgetCard extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: kSuccess.withOpacity(0.1),
+                      color: kSuccess.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Center(
@@ -515,7 +514,7 @@ class _BudgetCard extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: kDanger.withOpacity(0.1),
+                      color: kDanger.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const PhosphorIcon(
@@ -570,7 +569,7 @@ class _StatChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
+          color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(

@@ -25,7 +25,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   Future<Uint8List?> _capturePieChart() async {
     final boundary =
-        _pieChartKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+        _pieChartKey.currentContext?.findRenderObject()
+            as RenderRepaintBoundary?;
     if (boundary == null) return null;
     final image = await boundary.toImage(pixelRatio: 2.5);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -60,7 +61,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
       );
       await Printing.sharePdf(
         bytes: pdfBytes,
-        filename: 'presupuesto_${state.monthName.trim().toLowerCase().replaceAll(' ', '_')}.pdf',
+        filename:
+            'presupuesto_${state.monthName.trim().toLowerCase().replaceAll(' ', '_')}.pdf',
         subject: 'Presupuesto: ${state.monthName}',
       );
     } catch (e) {
@@ -94,18 +96,28 @@ class _ChartsScreenState extends State<ChartsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           OutlinedButton.icon(
-            onPressed: _exportingPdf ? null : () => _exportPdf(state, sorted.isNotEmpty),
+            onPressed: _exportingPdf
+                ? null
+                : () => _exportPdf(state, sorted.isNotEmpty),
             icon: _exportingPdf
                 ? const SizedBox(
                     width: 14,
                     height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: kAccent),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: kAccent,
+                    ),
                   )
-                : const PhosphorIcon(PhosphorIconsLight.filePdf, color: kAccent),
+                : const PhosphorIcon(
+                    PhosphorIconsLight.filePdf,
+                    color: kAccent,
+                  ),
             label: Text(_exportingPdf ? 'Generando PDF…' : 'Exportar PDF'),
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: kAccent),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -463,10 +475,7 @@ class _InsightsCard extends StatelessWidget {
   final List<MapEntry<String, double>> sorted;
   final AppState state;
 
-  const _InsightsCard({
-    required this.sorted,
-    required this.state,
-  });
+  const _InsightsCard({required this.sorted, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -487,14 +496,14 @@ class _InsightsCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: cardDecoration(borderColor: kAccent.withOpacity(0.4)),
+      decoration: cardDecoration(borderColor: kAccent.withValues(alpha: 0.4)),
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: kAccent.withOpacity(0.15),
+              color: kAccent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const PhosphorIcon(

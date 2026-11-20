@@ -5,7 +5,7 @@ import '../../theme/app_theme.dart';
 
 class SaveStatusBar extends StatelessWidget {
   final AppState state;
-  const SaveStatusBar({required this.state});
+  const SaveStatusBar({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {

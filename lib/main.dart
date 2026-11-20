@@ -57,10 +57,12 @@ Future<void> _restoreSession() async {
         final g = await GoogleSignIn().signInSilently();
         if (g != null) {
           final ga = await g.authentication;
-          await auth.signInWithCredential(GoogleAuthProvider.credential(
-            accessToken: ga.accessToken,
-            idToken: ga.idToken,
-          ));
+          await auth.signInWithCredential(
+            GoogleAuthProvider.credential(
+              accessToken: ga.accessToken,
+              idToken: ga.idToken,
+            ),
+          );
         }
       } catch (e) {
         debugPrint('Silent Google sign-in failed: $e');
@@ -283,31 +285,34 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final isLoadingMonth = context.watch<AppState>().isLoadingMonth;
-    final showAppBar = _currentIndex != 3; // No mostrar AppBar en la pantalla de historial
+    final showAppBar =
+        _currentIndex != 3; // No mostrar AppBar en la pantalla de historial
 
     return Scaffold(
       backgroundColor: kAppBg,
-      appBar: showAppBar ? AppBar(
-        backgroundColor: const Color(0xFA050910),
-        elevation: 0,
-        title: Text(
-          _navItems[_currentIndex].label,
-          style: const TextStyle(
-            color: kTextMain,
-            fontWeight: FontWeight.w600,
-            fontSize: 17,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const PhosphorIcon(
-              PhosphorIconsLight.userCircle,
-              color: kTextSoft,
-            ),
-            onPressed: () => _showProfileSheet(context),
-          ),
-        ],
-      ) : null,
+      appBar: showAppBar
+          ? AppBar(
+              backgroundColor: const Color(0xFA050910),
+              elevation: 0,
+              title: Text(
+                _navItems[_currentIndex].label,
+                style: const TextStyle(
+                  color: kTextMain,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 17,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  icon: const PhosphorIcon(
+                    PhosphorIconsLight.userCircle,
+                    color: kTextSoft,
+                  ),
+                  onPressed: () => _showProfileSheet(context),
+                ),
+              ],
+            )
+          : null,
       body: isLoadingMonth
           ? const Center(child: CircularProgressIndicator(color: kAccent))
           : _screens[_currentIndex],
@@ -372,7 +377,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
               backgroundImage: user?.photoURL != null
                   ? NetworkImage(user!.photoURL!)
                   : null,
-              backgroundColor: kAccent.withOpacity(0.2),
+              backgroundColor: kAccent.withValues(alpha: 0.2),
               child: user?.photoURL == null
                   ? const PhosphorIcon(PhosphorIconsLight.user, color: kAccent)
                   : null,
@@ -487,13 +492,20 @@ Future<void> _runNotificationTest(BuildContext context) async {
             child: snap.hasData
                 ? SelectableText(
                     snap.data!,
-                    style: const TextStyle(fontSize: 11, fontFamily: 'monospace'),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontFamily: 'monospace',
+                    ),
                   )
-                : const Center(child: CircularProgressIndicator(color: kAccent)),
+                : const Center(
+                    child: CircularProgressIndicator(color: kAccent),
+                  ),
           ),
         ),
       ),
-      actions: [TextButton(onPressed: navigator.pop, child: const Text('Cerrar'))],
+      actions: [
+        TextButton(onPressed: navigator.pop, child: const Text('Cerrar')),
+      ],
     ),
   );
 }
@@ -539,7 +551,7 @@ class _PillNavBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? kAccent.withOpacity(0.15)
+                          ? kAccent.withValues(alpha: 0.15)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),

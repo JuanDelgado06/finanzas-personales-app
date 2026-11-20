@@ -282,10 +282,12 @@ class BudgetScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xEE10233F),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: kAccent.withOpacity(0.45)),
+                        border: Border.all(
+                          color: kAccent.withValues(alpha: 0.45),
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.35),
+                            color: Colors.black.withValues(alpha: 0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 8),
                           ),
@@ -449,7 +451,10 @@ class BudgetScreen extends StatelessWidget {
       // mismo toJson/fromJson de los modelos, a diferencia del formato de
       // texto que había que parsear a mano.
       final jsonData = state.exportBudgetToJson(budget);
-      final fileSlug = state.monthName.trim().toLowerCase().replaceAll(' ', '_');
+      final fileSlug = state.monthName.trim().toLowerCase().replaceAll(
+        ' ',
+        '_',
+      );
       final fileName = 'presupuesto_$fileSlug.json';
       await SharePlus.instance.share(
         ShareParams(
