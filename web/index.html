@@ -36,14 +36,38 @@
     html, body { margin: 0; background-color: #080808; }
   </style>
   <script>
-    // Lo llama la app (lib/theme/web_theme_color_web.dart) al cambiar de tema
-    // para que la barra de estado del navegador / PWA use el mismo color.
+    // Cambia el color de la barra de estado del navegador / PWA.
+    // Reemplaza el <meta theme-color> en vez de editarlo: iOS ignora a veces
+    // las ediciones pero sí detecta una etiqueta nueva.
     window.setAppThemeColor = function (bar, background) {
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', bar);
+      var old = document.querySelector('meta[name="theme-color"]');
+      if (old) old.parentNode.removeChild(old);
+      var meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      meta.content = bar;
+      document.head.appendChild(meta);
       document.documentElement.style.backgroundColor = background;
       if (document.body) document.body.style.backgroundColor = background;
     };
+
+    // Antes de que arranque Flutter: aplicar el tema guardado (la PWA de iOS
+    // fija el color de la barra al abrir). Debe coincidir con AppPalette en
+    // lib/theme/app_theme.dart y la clave 'theme_mode' de ThemeController.
+    (function () {
+      var mode = 'dark';
+      try {
+        var raw = localStorage.getItem('flutter.theme_mode');
+        if (raw) mode = raw.replace(/"/g, '');
+      } catch (e) {}
+      var dark = mode === 'dark' ||
+        (mode === 'system' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) {
+        window.setAppThemeColor('#050910', '#080808');
+      } else {
+        window.setAppThemeColor('#ffffff', '#f4f6f9');
+      }
+    })();
   </script>
 </head>
 <body>
