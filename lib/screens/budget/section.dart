@@ -55,80 +55,84 @@ class SectionState extends State<Section> {
             Expanded(
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            PhosphorIcon(
-                              widget.iconData,
-                              color: widget.iconColor,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              widget.title,
-                              style: TextStyle(
-                                color: kTextMain,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
+                  // Toda la cabecera abre/cierra la sección (como las
+                  // categorías de gastos diarios). Los botones internos
+                  // (+ Agregar, flecha) siguen recibiendo su propio toque.
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              PhosphorIcon(
+                                widget.iconData,
+                                color: widget.iconColor,
+                                size: 18,
                               ),
-                            ),
-                            const Spacer(),
-                            if (widget.onAddExtra != null)
+                              const SizedBox(width: 8),
+                              Text(
+                                widget.title,
+                                style: TextStyle(
+                                  color: kTextMain,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const Spacer(),
+                              if (widget.onAddExtra != null)
+                                _AddBtn(
+                                  label: widget.onAddExtraLabel!,
+                                  onTap: () {
+                                    setState(() => _expanded = true);
+                                    widget.onAddExtra!();
+                                  },
+                                ),
+                              const SizedBox(width: 4),
                               _AddBtn(
-                                label: widget.onAddExtraLabel!,
+                                label: widget.onAddLabel,
                                 onTap: () {
                                   setState(() => _expanded = true);
-                                  widget.onAddExtra!();
+                                  widget.onAdd();
                                 },
                               ),
-                            const SizedBox(width: 4),
-                            _AddBtn(
-                              label: widget.onAddLabel,
-                              onTap: () {
-                                setState(() => _expanded = true);
-                                widget.onAdd();
-                              },
-                            ),
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              onTap: () =>
-                                  setState(() => _expanded = !_expanded),
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: kSurfaceHover,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: kLineSoft),
-                                ),
-                                child: AnimatedRotation(
-                                  turns: _expanded ? 0 : -0.25,
-                                  duration: const Duration(milliseconds: 180),
-                                  child: PhosphorIcon(
-                                    PhosphorIconsLight.caretDown,
-                                    color: kTextSoft,
-                                    size: 16,
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: () =>
+                                    setState(() => _expanded = !_expanded),
+                                child: Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: kSurfaceHover,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: kLineSoft),
+                                  ),
+                                  child: AnimatedRotation(
+                                    turns: _expanded ? 0 : -0.25,
+                                    duration: const Duration(milliseconds: 180),
+                                    child: PhosphorIcon(
+                                      PhosphorIconsLight.caretDown,
+                                      color: kTextSoft,
+                                      size: 16,
+                                    ),
                                   ),
                                 ),
                               ),
+                            ],
+                          ),
+                          if (widget.subtitle != null) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              widget.subtitle!,
+                              style: TextStyle(color: kTextSoft, fontSize: 12),
                             ),
                           ],
-                        ),
-                        if (widget.subtitle != null) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            widget.subtitle!,
-                            style: TextStyle(
-                              color: kTextSoft,
-                              fontSize: 12,
-                            ),
-                          ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   AnimatedCrossFade(
