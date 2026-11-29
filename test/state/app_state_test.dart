@@ -338,125 +338,7 @@ void main() {
     });
   });
 
-  group('Ahorro por presupuesto', () {
-    test('el ahorro no cambia el balance neto pero sí lo disponible', () {
-      final state = AppState(authService: FakeAuthService());
-      state.assets = [BudgetItem(id: '1', name: 'Nequi', amount: 1000000)];
-      state.owed = [];
-      state.liabilities = [Liability(id: '2', name: 'Arriendo', amount: 400000)];
-      state.creditCards = [];
-      state.savings = [
-        BudgetItem(id: 's1', name: 'Emergencias', amount: 150000),
-        BudgetItem(id: 's2', name: 'Viaje', amount: 50000),
-      ];
-
-      expect(state.netWorth, 600000);
-      expect(state.totalSavings, 200000);
-      expect(state.availableToSpend, 400000);
-    });
-
-    test('las metas sobreviven toJson/fromJson y presupuestos viejos quedan vacíos', () {
-      final budget = MonthlyBudget(
-        monthName: 'Octubre',
-        assets: const [],
-        owed: const [],
-        savings: [BudgetItem(id: 's1', name: 'Emergencias', amount: 150000)],
-        liabilities: const [],
-        creditCards: const [],
-        microExpenses: const [],
-        microExpenseCategories: const [],
-        totalAssets: 0,
-        totalLiabilities: 0,
-        netWorth: 0,
-        partialNetWorth: 0,
-        createdAt: DateTime.now().toIso8601String(),
-      );
-
-      final roundTrip = MonthlyBudget.fromJson(budget.toJson());
-      expect(roundTrip.savings.single.name, 'Emergencias');
-      expect(roundTrip.totalSavings, 150000);
-
-      final legacy = MonthlyBudget.fromJson({'monthName': 'Viejo'});
-      expect(legacy.savings, isEmpty);
-    });
-
-    test('con ingresos fijos, el ahorro es un porcentaje y lo libre sale del ingreso', () {
-      final state = AppState(authService: FakeAuthService());
-      state.assets = [BudgetItem(id: '1', name: 'Nequi', amount: 500000)];
-      state.owed = [];
-      state.incomes = [BudgetItem(id: 'i1', name: 'Sueldo', amount: 3000000)];
-      state.savingsPercent = 20;
-      state.liabilities = [Liability(id: '2', name: 'Arriendo', amount: 1500000)];
-      state.creditCards = [
-        CreditCard(
-          id: 'c1',
-          name: 'Visa',
-          creditLimit: 1000000,
-          balance: 800000,
-          minimum: 50000,
-          paymentTotal: 200000,
-        ),
-      ];
-
-      expect(state.hasIncomePlan, isTrue);
-      expect(state.savingsTarget, 600000);
-      expect(state.freeToSpend, 700000);
-      expect(state.savingsExceedsCapacity, isFalse);
-
-      // Un gasto hormiga en efectivo baja lo libre; uno con tarjeta también,
-      // pero una sola vez (ya queda dentro del pago de la tarjeta).
-      state.addMicroExpenseDirect(
-        amount: 50000,
-        category: 'Comida',
-        paymentMethod: 'Nequi',
-      );
-      expect(state.freeToSpend, 650000);
-      state.addMicroExpenseDirect(
-        amount: 30000,
-        category: 'Comida',
-        paymentMethod: 'Visa',
-      );
-      expect(state.freeToSpend, 620000);
-
-      // El presupuesto guardado calcula lo mismo que el formulario.
-      final saved = MonthlyBudget.fromJson(
-        MonthlyBudget(
-          monthName: 'Octubre',
-          assets: state.assets,
-          owed: state.owed,
-          incomes: state.incomes,
-          savingsPercent: state.savingsPercent,
-          liabilities: state.liabilities,
-          creditCards: state.creditCards,
-          microExpenses: state.microExpenses,
-          microExpenseCategories: const [],
-          totalAssets: 0,
-          totalLiabilities: 0,
-          netWorth: 0,
-          partialNetWorth: 0,
-          createdAt: '2026-10-01T00:00:00.000',
-        ).toJson(),
-      );
-      expect(saved.totalIncome, 3000000);
-      expect(saved.savingsPercent, 20);
-      expect(saved.freeToSpend, state.freeToSpend);
-    });
-
-    test('avisa cuando los gastos fijos no dejan espacio para el porcentaje', () {
-      final state = AppState(authService: FakeAuthService());
-      state.incomes = [BudgetItem(id: 'i1', name: 'Sueldo', amount: 1000000)];
-      state.liabilities = [Liability(id: '2', name: 'Arriendo', amount: 880000)];
-      state.creditCards = [];
-      state.setSavingsPercent(20);
-
-      expect(state.maxSavingsPercent, closeTo(12, 0.0001));
-      expect(state.savingsExceedsCapacity, isTrue);
-      expect(state.freeToSpend, -80000);
-
-      state.setSavingsPercent(12);
-      expect(state.savingsExceedsCapacity, isFalse);
-    });
-
+  group('Nuevo periodo', () {
     test('Nuevo mes parte del actual: saldos disponibles y sin gastos hormiga', () {
       final state = AppState(authService: FakeAuthService());
       state.monthName = '1 Septiembre 2026';
@@ -464,16 +346,13 @@ void main() {
       state.owed = [BudgetItem(id: '2', name: 'Juan', amount: 30000)];
       state.liabilities = [Liability(id: '3', name: 'Arriendo', amount: 400000)];
       state.creditCards = [];
-      state.savings = [BudgetItem(id: 's1', name: 'Emergencias', amount: 150000)];
-      state.incomes = [BudgetItem(id: 'i1', name: 'Sueldo', amount: 2000000)];
-      state.savingsPercent = 15;
       state.addMicroExpenseDirect(
         amount: 20000,
         category: 'Comida',
         paymentMethod: 'Nequi',
       );
       state.savedBudgets = [_budgetFor(state.formatMonthName(DateTime.now()))];
-      final previousSavings = state.savings;
+      final previousOwed = state.owed;
 
       state.startNewPeriod();
 
@@ -482,14 +361,11 @@ void main() {
       expect(state.assets.single.amount, 480000);
       expect(state.owed.single.amount, 30000);
       expect((state.liabilities.single as Liability).amount, 400000);
-      expect(state.savings.single.amount, 150000);
-      expect(state.incomes.single.amount, 2000000);
-      expect(state.savingsPercent, 15);
       expect(state.microExpenses, isEmpty);
       expect(state.hasUnsavedBudgetChanges, isTrue);
       // Es una copia: editar el mes nuevo no toca el anterior.
-      state.updateSaving(0, amount: 1);
-      expect(previousSavings.single.amount, 150000);
+      state.updateOwed(0, amount: 1);
+      expect(previousOwed.single.amount, 30000);
     });
   });
 }

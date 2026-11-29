@@ -195,8 +195,6 @@ List<_Metric> _metrics(MonthlyBudget a, MonthlyBudget b) => [
     _microTotal(b),
     higherIsBetter: false,
   ),
-  _Metric('Ingresos fijos', a.totalIncome, b.totalIncome, higherIsBetter: true),
-  _Metric('Ahorro', a.plannedSavings, b.plannedSavings, higherIsBetter: true),
 ];
 
 class _BudgetPicker extends StatelessWidget {

@@ -24,10 +24,6 @@ List<BudgetItem> defaultOwed() => [
   BudgetItem(id: '5', name: 'Me deben', amount: 0),
 ];
 
-List<BudgetItem> defaultIncomes() => [
-  BudgetItem(id: '12', name: 'Sueldo', amount: 0),
-];
-
 List<dynamic> defaultLiabilities() => [
   Liability(id: '8', name: 'Moto', amount: 0),
   Liability(id: '9', name: 'Arriendo', amount: 0),

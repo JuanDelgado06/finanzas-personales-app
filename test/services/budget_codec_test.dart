@@ -9,8 +9,6 @@ MonthlyBudget _sample() => MonthlyBudget(
   monthSlug: 'nov-5',
   assets: [BudgetItem(id: '1', name: 'Nequi', amount: 250000)],
   owed: [BudgetItem(id: '2', name: 'Ana', amount: 40000)],
-  incomes: [BudgetItem(id: '3', name: 'Sueldo', amount: 3000000)],
-  savingsPercent: 15,
   liabilities: [Liability(id: '4', name: 'Arriendo', amount: 900000)],
   creditCards: [
     CreditCard(
@@ -45,8 +43,6 @@ void main() {
     final back = BudgetCodec.fromJson(BudgetCodec.toJson(original))!;
 
     expect(back.monthName, original.monthName);
-    expect(back.incomes.single.amount, 3000000);
-    expect(back.savingsPercent, 15);
     expect(back.creditCards.single.paymentTotal, 200000);
     expect(back.microExpenses.single.category, 'Comida');
     expect(back.netWorth, original.netWorth);

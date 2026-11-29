@@ -14,7 +14,6 @@ import 'budget/month_input.dart';
 import 'budget/section.dart';
 import 'budget/rows.dart';
 import 'budget/credit_card_row.dart';
-import 'budget/savings_plan.dart';
 
 class BudgetScreen extends StatelessWidget {
   const BudgetScreen({super.key});
@@ -40,37 +39,6 @@ class BudgetScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                   child: MonthInput(state: state),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Section(
-                  title: 'Ingresos Fijos',
-                  subtitle:
-                      'Sueldo y entradas que recibes cada periodo. No se suman a tus cuentas.',
-                  iconData: PhosphorIconsLight.money,
-                  iconColor: kSuccess,
-                  onAddLabel: '+ Ingreso',
-                  onAdd: state.addIncome,
-                  child: Column(
-                    children: state.incomes
-                        .asMap()
-                        .entries
-                        .map(
-                          (e) => AssetRow(
-                            key: ValueKey(e.value.id),
-                            index: e.key,
-                            item: e.value,
-                            availableAmount: e.value.amount,
-                            onRemove: () => state.removeIncome(e.key),
-                            onChanged: (name, amount) => state.updateIncome(
-                              e.key,
-                              name: name,
-                              amount: amount,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
                 ),
               ),
               SliverToBoxAdapter(
@@ -128,36 +96,6 @@ class BudgetScreen extends StatelessWidget {
                           ),
                         )
                         .toList(),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Section(
-                  title: 'Ahorro',
-                  subtitle:
-                      'Elige qué porcentaje de tus ingresos apartas. Las metas reparten ese ahorro.',
-                  iconData: PhosphorIconsLight.piggyBank,
-                  iconColor: kSaving,
-                  onAddLabel: '+ Meta',
-                  onAdd: state.addSaving,
-                  child: Column(
-                    children: [
-                      SavingsPlan(state: state),
-                      ...state.savings.asMap().entries.map(
-                        (e) => AssetRow(
-                          key: ValueKey(e.value.id),
-                          index: e.key,
-                          item: e.value,
-                          availableAmount: e.value.amount,
-                          onRemove: () => state.removeSaving(e.key),
-                          onChanged: (name, amount) => state.updateSaving(
-                            e.key,
-                            name: name,
-                            amount: amount,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -388,8 +326,8 @@ class BudgetScreen extends StatelessWidget {
         content: Text(
           'Se guardará el presupuesto actual y se creará uno nuevo a partir de él.\n\n'
           'Tus cuentas empiezan con lo que les quedaba disponible, y se mantienen '
-          'los ingresos fijos, los gastos fijos, las tarjetas y el ahorro. Solo se '
-          'vacían los gastos hormiga, que quedan en el presupuesto anterior.',
+          'lo que te deben, los gastos fijos y las tarjetas. Solo se vacían los '
+          'gastos hormiga, que quedan en el presupuesto anterior.',
           style: TextStyle(color: kTextSoft),
         ),
         actions: [
@@ -429,9 +367,6 @@ class BudgetScreen extends StatelessWidget {
         monthName: state.monthName,
         assets: state.assets,
         owed: state.owed,
-        incomes: state.incomes,
-        savingsPercent: state.savingsPercent,
-        savings: state.savings,
         liabilities: state.liabilities,
         creditCards: state.creditCards,
         microExpenses: state.microExpenses,

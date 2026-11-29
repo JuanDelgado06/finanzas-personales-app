@@ -17,7 +17,6 @@ class AppPalette {
   final Color danger;
   final Color success;
   final Color warning;
-  final Color saving;
 
   /// Fondo de AppBar y barra de navegación inferior.
   final Color barBg;
@@ -49,7 +48,6 @@ class AppPalette {
     required this.danger,
     required this.success,
     required this.warning,
-    required this.saving,
     required this.barBg,
     required this.overlay,
     required this.shadow,
@@ -73,7 +71,6 @@ class AppPalette {
     danger: Color(0xFFFF4D6A),
     success: Color(0xFF00D37F),
     warning: Color(0xFFA78BFA),
-    saving: Color(0xFF38BDF8),
     barBg: Color(0xFA050910),
     overlay: Color(0xFFFFFFFF),
     shadow: Color(0xFF000000),
@@ -95,7 +92,6 @@ class AppPalette {
     danger: Color(0xFFE11D48),
     success: Color(0xFF00A86B),
     warning: Color(0xFF7C3AED),
-    saving: Color(0xFF0284C7),
     barBg: Color(0xF7FFFFFF),
     overlay: Color(0xFF0B1220),
     shadow: Color(0x660B1220),
@@ -126,7 +122,6 @@ Color get kAccent => _palette.accent;
 Color get kDanger => _palette.danger;
 Color get kSuccess => _palette.success;
 Color get kWarning => _palette.warning;
-Color get kSaving => _palette.saving;
 Color get kBarBg => _palette.barBg;
 Color get kOverlay => _palette.overlay;
 Color get kShadow => _palette.shadow;
