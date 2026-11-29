@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,19 +18,33 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="App de finanzas personales mensuales">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="finanzas_personales">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#050910">
+  <meta name="apple-mobile-web-app-title" content="Finanzas">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>finanzas_personales</title>
+  <title>Finanzas Personales</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background-color: #080808; }
+  </style>
+  <script>
+    // Lo llama la app (lib/theme/web_theme_color_web.dart) al cambiar de tema
+    // para que la barra de estado del navegador / PWA use el mismo color.
+    window.setAppThemeColor = function (bar, background) {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', bar);
+      document.documentElement.style.backgroundColor = background;
+      if (document.body) document.body.style.backgroundColor = background;
+    };
+  </script>
 </head>
 <body>
   <!--

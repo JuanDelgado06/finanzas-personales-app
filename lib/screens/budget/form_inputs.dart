@@ -56,9 +56,9 @@ class AmountInputState extends State<AmountInput> {
       onChanged: (v) => widget.onChanged(parseAmount(v)),
       decoration: InputDecoration(
         hintText: '0',
-        hintStyle: const TextStyle(color: kTextSoft),
+        hintStyle: TextStyle(color: kTextSoft),
         prefixText: '\$ ',
-        prefixStyle: const TextStyle(color: kTextSoft, fontSize: 13),
+        prefixStyle: TextStyle(color: kTextSoft, fontSize: 13),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(
           horizontal: 10,
@@ -66,15 +66,15 @@ class AmountInputState extends State<AmountInput> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kAccent),
+          borderSide: BorderSide(color: kAccent),
         ),
       ),
     );
@@ -124,11 +124,11 @@ class NameInputState extends State<NameInput> {
   Widget build(BuildContext context) {
     return TextField(
       controller: _ctrl,
-      style: const TextStyle(color: kTextMain, fontSize: 13),
+      style: TextStyle(color: kTextMain, fontSize: 13),
       onChanged: widget.onChanged,
       decoration: InputDecoration(
         hintText: widget.hint,
-        hintStyle: const TextStyle(color: kTextSoft, fontSize: 13),
+        hintStyle: TextStyle(color: kTextSoft, fontSize: 13),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -136,15 +136,15 @@ class NameInputState extends State<NameInput> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kAccent),
+          borderSide: BorderSide(color: kAccent),
         ),
       ),
     );
@@ -199,7 +199,7 @@ class DayInputState extends State<DayInput> {
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       textAlign: TextAlign.center,
-      style: const TextStyle(color: kTextMain, fontSize: 13),
+      style: TextStyle(color: kTextMain, fontSize: 13),
       onChanged: (v) {
         final parsed = int.tryParse(v);
         if (parsed == null || parsed < 1 || parsed > 31) {
@@ -210,7 +210,7 @@ class DayInputState extends State<DayInput> {
       },
       decoration: InputDecoration(
         hintText: widget.hint,
-        hintStyle: const TextStyle(color: kTextSoft, fontSize: 12),
+        hintStyle: TextStyle(color: kTextSoft, fontSize: 12),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -218,15 +218,15 @@ class DayInputState extends State<DayInput> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kLine),
+          borderSide: BorderSide(color: kLine),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: kAccent),
+          borderSide: BorderSide(color: kAccent),
         ),
       ),
     );
@@ -249,7 +249,7 @@ class RemoveBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: kDanger.withValues(alpha: 0.25)),
         ),
-        child: const PhosphorIcon(
+        child: PhosphorIcon(
           PhosphorIconsLight.trash,
           color: kDanger,
           size: 16,

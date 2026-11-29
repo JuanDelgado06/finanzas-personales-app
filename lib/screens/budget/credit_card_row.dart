@@ -107,7 +107,7 @@ class CreditCardRowState extends State<CreditCardRow> {
 
     if (_abonoAssetName.trim().isEmpty) {
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Selecciona un activo para pagar la tarjeta'),
           backgroundColor: kDanger,
         ),
@@ -131,7 +131,7 @@ class CreditCardRowState extends State<CreditCardRow> {
     _abonoCtrl.clear();
     HapticFeedback.lightImpact();
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Abono aplicado a la tarjeta'),
         backgroundColor: kSuccess,
       ),
@@ -400,7 +400,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Nombre de tarjeta',
                             style: TextStyle(color: kTextSoft, fontSize: 11),
                           ),
@@ -426,7 +426,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Cupo',
                             style: TextStyle(color: kTextSoft, fontSize: 11),
                           ),
@@ -448,7 +448,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Saldo',
                             style: TextStyle(color: kTextSoft, fontSize: 11),
                           ),
@@ -460,13 +460,13 @@ class CreditCardRowState extends State<CreditCardRow> {
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0x11FFFFFF),
+                              color: kOverlay.withValues(alpha: 0.07),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: kLine),
                             ),
                             child: Text(
                               formatCurrencyFull(currentBalance),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: kTextMain,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -486,7 +486,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pago mínimo',
                             style: TextStyle(color: kTextSoft, fontSize: 11),
                           ),
@@ -507,7 +507,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pago total',
                             style: TextStyle(color: kTextSoft, fontSize: 11),
                           ),
@@ -528,7 +528,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                 ),
                 const SizedBox(height: 10),
                 // Abono desde activo
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Abono a tarjeta desde activo',
@@ -554,7 +554,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                                 child: Text(
                                   name,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: kTextMain,
                                     fontSize: 13,
                                   ),
@@ -579,7 +579,7 @@ class CreditCardRowState extends State<CreditCardRow> {
                         ),
                         dropdownColor: kSurface,
                         iconEnabledColor: kTextSoft,
-                        style: const TextStyle(color: kTextMain),
+                        style: TextStyle(color: kTextMain),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -591,13 +591,13 @@ class CreditCardRowState extends State<CreditCardRow> {
                           decimal: true,
                         ),
                         inputFormatters: [ThousandsFormatter()],
-                        style: const TextStyle(color: kTextMain, fontSize: 13),
+                        style: TextStyle(color: kTextMain, fontSize: 13),
                         textAlign: TextAlign.right,
                         decoration: InputDecoration(
                           hintText: '0',
-                          hintStyle: const TextStyle(color: kTextSoft),
+                          hintStyle: TextStyle(color: kTextSoft),
                           prefixText: '\$ ',
-                          prefixStyle: const TextStyle(
+                          prefixStyle: TextStyle(
                             color: kTextSoft,
                             fontSize: 13,
                           ),

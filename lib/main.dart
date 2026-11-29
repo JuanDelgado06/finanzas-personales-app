@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -14,6 +14,7 @@ import 'firebase_options.dart';
 import 'services/auth_service.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
+import 'theme/theme_controller.dart';
 import 'screens/login_screen.dart';
 import 'screens/budget_screen.dart';
 import 'screens/micro_expenses_screen.dart';
@@ -24,8 +25,11 @@ import 'services/firebase_messaging_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeController.instance.load();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  if (!kIsWeb) {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
   await FirebaseMessagingService.instance.initialize();
   await _restoreSession();
   runApp(const FinanzasApp());
@@ -52,7 +56,8 @@ Future<void> _restoreSession() async {
     // Firebase no recuperó la sesión (en algunos Android se pierde al cerrar
     // la app). Si el usuario usaba Google, la cuenta sigue en el dispositivo:
     // reingresamos en silencio, sin mostrar selector de cuenta.
-    if (auth.currentUser == null) {
+    // En web Firebase persiste la sesión en el navegador; no aplica.
+    if (auth.currentUser == null && !kIsWeb) {
       try {
         final g = await GoogleSignIn().signInSilently();
         if (g != null) {
@@ -163,11 +168,11 @@ class _AuthGateState extends State<_AuthGate> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(color: kAccent),
+              CircularProgressIndicator(color: kAccent),
               const SizedBox(height: 20),
               Text(
                 _transitionMessage!,
-                style: const TextStyle(color: kTextSoft, fontSize: 15),
+                style: TextStyle(color: kTextSoft, fontSize: 15),
               ),
             ],
           ),
@@ -212,7 +217,7 @@ class _HomeGatewayState extends State<_HomeGateway> {
       future: _checkOnboardingDone,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: kAppBg,
             body: Center(child: CircularProgressIndicator(color: kAccent)),
           );
@@ -292,11 +297,11 @@ class _HomeShellState extends State<HomeShell> {
       backgroundColor: kAppBg,
       appBar: showAppBar
           ? AppBar(
-              backgroundColor: const Color(0xFA050910),
+              backgroundColor: kBarBg,
               elevation: 0,
               title: Text(
                 _navItems[_currentIndex].label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextMain,
                   fontWeight: FontWeight.w600,
                   fontSize: 17,
@@ -304,7 +309,7 @@ class _HomeShellState extends State<HomeShell> {
               ),
               actions: [
                 IconButton(
-                  icon: const PhosphorIcon(
+                  icon: PhosphorIcon(
                     PhosphorIconsLight.userCircle,
                     color: kTextSoft,
                   ),
@@ -314,7 +319,7 @@ class _HomeShellState extends State<HomeShell> {
             )
           : null,
       body: isLoadingMonth
-          ? const Center(child: CircularProgressIndicator(color: kAccent))
+          ? Center(child: CircularProgressIndicator(color: kAccent))
           : _screens[_currentIndex],
       bottomNavigationBar: _PillNavBar(
         currentIndex: _currentIndex,
@@ -331,7 +336,8 @@ class _HomeShellState extends State<HomeShell> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: kSurface,
+      // Sin backgroundColor fijo: toma bottomSheetTheme y así cambia en vivo
+      // al elegir otro tema desde esta misma hoja.
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -379,14 +385,14 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   : null,
               backgroundColor: kAccent.withValues(alpha: 0.2),
               child: user?.photoURL == null
-                  ? const PhosphorIcon(PhosphorIconsLight.user, color: kAccent)
+                  ? PhosphorIcon(PhosphorIconsLight.user, color: kAccent)
                   : null,
             ),
             const SizedBox(height: 12),
             Text(
               user?.displayName ??
                   (auth.isAnonymous ? 'Usuario anónimo' : 'Usuario'),
-              style: const TextStyle(
+              style: TextStyle(
                 color: kTextMain,
                 fontWeight: FontWeight.w600,
                 fontSize: 16,
@@ -395,9 +401,11 @@ class _ProfileSheetState extends State<_ProfileSheet> {
             if (user?.email != null)
               Text(
                 user!.email!,
-                style: const TextStyle(color: kTextSoft, fontSize: 13),
+                style: TextStyle(color: kTextSoft, fontSize: 13),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
+            const _ThemeModeSelector(),
+            const SizedBox(height: 16),
             if (auth.isAnonymous)
               SizedBox(
                 width: double.infinity,
@@ -455,22 +463,80 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   await prefs.setBool(_kHadSessionKey, false);
                   await auth.signOut();
                 },
-                icon: const PhosphorIcon(
+                icon: PhosphorIcon(
                   PhosphorIconsLight.signOut,
                   color: kDanger,
                 ),
-                label: const Text(
+                label: Text(
                   'Cerrar sesión',
                   style: TextStyle(color: kDanger),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: kDanger),
+                  side: BorderSide(color: kDanger),
                 ),
               ),
             ),
             const SizedBox(height: 8),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Selector de apariencia: Sistema / Claro / Oscuro.
+class _ThemeModeSelector extends StatelessWidget {
+  const _ThemeModeSelector();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ThemeController.instance;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Apariencia',
+            style: TextStyle(
+              color: kTextSoft,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: PhosphorIcon(PhosphorIconsLight.deviceMobile, size: 18),
+                  label: Text('Sistema'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: PhosphorIcon(PhosphorIconsLight.sun, size: 18),
+                  label: Text('Claro'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: PhosphorIcon(PhosphorIconsLight.moon, size: 18),
+                  label: Text('Oscuro'),
+                ),
+              ],
+              selected: {controller.mode},
+              onSelectionChanged: (s) => controller.setMode(s.first),
+              style: SegmentedButton.styleFrom(
+                foregroundColor: kTextSoft,
+                selectedForegroundColor: kAccent,
+                selectedBackgroundColor: kAccent.withValues(alpha: 0.15),
+                side: BorderSide(color: kLine),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -497,7 +563,7 @@ Future<void> _runNotificationTest(BuildContext context) async {
                       fontFamily: 'monospace',
                     ),
                   )
-                : const Center(
+                : Center(
                     child: CircularProgressIndicator(color: kAccent),
                   ),
           ),
@@ -531,7 +597,7 @@ class _PillNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFA050910),
+        color: kBarBg,
         border: Border(top: BorderSide(color: kLineSoft)),
       ),
       child: SafeArea(

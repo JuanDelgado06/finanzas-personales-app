@@ -22,7 +22,7 @@ class SavingsPlan extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Porcentaje de tus ingresos',
                   style: TextStyle(color: kTextSoft, fontSize: 12),
@@ -30,7 +30,7 @@ class SavingsPlan extends StatelessWidget {
               ),
               Text(
                 '${percent.round()} %',
-                style: const TextStyle(
+                style: TextStyle(
                   color: kSaving,
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -55,7 +55,7 @@ class SavingsPlan extends StatelessWidget {
             ),
           ),
           if (!state.hasIncomePlan)
-            const Text(
+            Text(
               'Agrega tus ingresos fijos para saber cuánto apartar.',
               style: TextStyle(color: kTextSoft, fontSize: 12),
             )
@@ -63,7 +63,7 @@ class SavingsPlan extends StatelessWidget {
             Text(
               'Apartas ${formatCurrencyFull(target)} de '
               '${formatCurrencyFull(state.totalIncome)}',
-              style: const TextStyle(color: kTextMain, fontSize: 12.5),
+              style: TextStyle(color: kTextMain, fontSize: 12.5),
             ),
             if (state.savingsExceedsCapacity)
               Padding(
@@ -71,7 +71,7 @@ class SavingsPlan extends StatelessWidget {
                 child: Text(
                   'Con tus gastos fijos solo puedes ahorrar hasta el '
                   '${state.maxSavingsPercent.floor()} %.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: kDanger,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

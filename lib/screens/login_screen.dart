@@ -59,11 +59,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment(0, -0.6),
             radius: 1.2,
-            colors: [Color(0x2E3B82F6), Color(0xFF04060B)],
+            colors: [Color(0x2E3B82F6), kAppBg],
           ),
         ),
         child: SafeArea(
@@ -97,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Finanzas Personales',
                   style: TextStyle(
                     color: kTextMain,
@@ -107,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Controla tus gastos y ahorro mes a mes',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: kTextSoft, fontSize: 15),
@@ -123,13 +123,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: kDanger, fontSize: 13),
+                      style: TextStyle(color: kDanger, fontSize: 13),
                     ),
                   ),
                   const SizedBox(height: 16),
                 ],
                 if (_loading)
-                  const CircularProgressIndicator(color: kAccent)
+                  CircularProgressIndicator(color: kAccent)
                 else ...[
                   // Google
                   SizedBox(
@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _continueAnonymous,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: kTextSoft,
-                        side: const BorderSide(color: kLine),
+                        side: BorderSide(color: kLine),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),

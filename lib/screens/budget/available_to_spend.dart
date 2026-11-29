@@ -29,7 +29,7 @@ class AvailableToSpendStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const PhosphorIcon(
+          PhosphorIcon(
             PhosphorIconsLight.piggyBank,
             color: kSaving,
             size: 18,
@@ -43,12 +43,12 @@ class AvailableToSpendStrip extends StatelessWidget {
                   hasPlan
                       ? 'Ahorro (${state.savingsPercent.round()} %)'
                       : 'Ahorro apartado',
-                  style: const TextStyle(color: kTextSoft, fontSize: 10.5),
+                  style: TextStyle(color: kTextSoft, fontSize: 10.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   formatCurrency(saved),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: kSaving,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
@@ -62,7 +62,7 @@ class AvailableToSpendStrip extends StatelessWidget {
             children: [
               Text(
                 hasPlan ? 'Libre para gastar' : 'Disponible para gastar',
-                style: const TextStyle(color: kTextSoft, fontSize: 10.5),
+                style: TextStyle(color: kTextSoft, fontSize: 10.5),
               ),
               const SizedBox(height: 2),
               Text(

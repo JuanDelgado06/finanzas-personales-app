@@ -338,7 +338,7 @@ class _CategoryHeaderTile extends StatelessWidget {
                   children: [
                     Text(
                       category,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: kTextMain,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
@@ -346,14 +346,14 @@ class _CategoryHeaderTile extends StatelessWidget {
                     ),
                     Text(
                       '$count ${count == 1 ? 'gasto' : 'gastos'}',
-                      style: const TextStyle(color: kTextSoft, fontSize: 11),
+                      style: TextStyle(color: kTextSoft, fontSize: 11),
                     ),
                   ],
                 ),
               ),
               Text(
                 formatCurrencyFull(total),
-                style: const TextStyle(
+                style: TextStyle(
                   color: kWarning,
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
@@ -363,7 +363,7 @@ class _CategoryHeaderTile extends StatelessWidget {
               AnimatedRotation(
                 turns: isCollapsed ? -0.25 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: const PhosphorIcon(
+                child: PhosphorIcon(
                   PhosphorIconsLight.caretDown,
                   color: kTextSoft,
                   size: 18,

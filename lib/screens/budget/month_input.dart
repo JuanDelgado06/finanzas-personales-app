@@ -77,7 +77,7 @@ class MonthInputState extends State<MonthInput> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
+            color: kShadow.withValues(alpha: 0.22),
             blurRadius: 14,
             offset: const Offset(0, 8),
           ),
@@ -96,7 +96,7 @@ class MonthInputState extends State<MonthInput> {
                   borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: kAccent.withValues(alpha: 0.18)),
                 ),
-                child: const Center(
+                child: Center(
                   child: PhosphorIcon(
                     PhosphorIconsLight.calendarBlank,
                     color: kAccent,
@@ -105,7 +105,7 @@ class MonthInputState extends State<MonthInput> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Periodo del presupuesto',
                   style: TextStyle(
@@ -125,10 +125,10 @@ class MonthInputState extends State<MonthInput> {
                     width: 26,
                     height: 26,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: kOverlay.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: PhosphorIcon(
                         PhosphorIconsLight.x,
                         color: kTextSoft,
@@ -147,13 +147,13 @@ class MonthInputState extends State<MonthInput> {
               widget.state.monthName = v;
               widget.state.markBudgetDirty();
             },
-            style: const TextStyle(
+            style: TextStyle(
               color: kTextMain,
               fontSize: 18,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Ej: Mayo 2026',
               hintStyle: TextStyle(
                 color: kTextSoft,
@@ -171,7 +171,7 @@ class MonthInputState extends State<MonthInput> {
           const SizedBox(height: 6),
           Text(
             'Dia seleccionado: ${widget.state.selectedDayLabel}',
-            style: const TextStyle(
+            style: TextStyle(
               color: kTextSoft,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -188,7 +188,7 @@ class MonthInputState extends State<MonthInput> {
               ),
               label: const Text('Elegir mes'),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: kLine),
+                side: BorderSide(color: kLine),
                 foregroundColor: kTextSoft,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),

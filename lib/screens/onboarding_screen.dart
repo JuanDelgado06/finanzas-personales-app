@@ -67,7 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ],
       ),
       bottomSheet: Container(
-        color: const Color(0xFA050910),
+        color: kBarBg,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         child: SafeArea(
           child: Column(
@@ -100,12 +100,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: kLine),
+                          side: BorderSide(color: kLine),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Atrás',
                           style: TextStyle(color: kTextSoft),
                         ),
@@ -179,7 +179,7 @@ class _OnboardingPage extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextMain,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -190,7 +190,7 @@ class _OnboardingPage extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: kAccent,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -200,7 +200,7 @@ class _OnboardingPage extends StatelessWidget {
               Text(
                 description,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextSoft,
                   fontSize: 14,
                   height: 1.5,

@@ -20,10 +20,10 @@ class SummaryCard extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [kSurface, Color(0xFF0A1220), Color(0xFF090F1A)],
+            colors: appPalette.heroGradient,
             stops: [0.0, 0.52, 1.0],
           ),
           border: Border.all(
@@ -32,7 +32,7 @@ class SummaryCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.34),
+              color: kShadow.withValues(alpha: 0.34),
               blurRadius: 14,
               offset: const Offset(0, 7),
             ),
@@ -60,7 +60,7 @@ class SummaryCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        Colors.white.withValues(alpha: 0.08),
+                        kOverlay.withValues(alpha: 0.08),
                         Colors.transparent,
                       ],
                     ),
@@ -75,7 +75,7 @@ class SummaryCard extends StatelessWidget {
                       state.monthName.isEmpty
                           ? 'Presupuesto Mensual'
                           : state.monthName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: kTextSoft,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -93,8 +93,8 @@ class SummaryCard extends StatelessWidget {
                         formatCurrencyFull(value),
                         style: TextStyle(
                           color: isPositive
-                              ? const Color(0xFF23D47E)
-                              : const Color(0xFFFF6F7D),
+                              ? kSuccess
+                              : kDanger,
                           fontSize: 41,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -1.3,
@@ -103,7 +103,7 @@ class SummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Balance neto',
                       style: TextStyle(color: kTextSoft, fontSize: 13),
                     ),
@@ -190,7 +190,7 @@ class _SummaryTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: kTextSoft, fontSize: 10.5),
+            style: TextStyle(color: kTextSoft, fontSize: 10.5),
             textAlign: TextAlign.center,
           ),
         ],
@@ -203,7 +203,7 @@ class _SummaryTexturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.018)
+      ..color = kOverlay.withValues(alpha: 0.018)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -221,10 +221,10 @@ class _SummaryTexturePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withValues(alpha: 0.035),
+          kOverlay.withValues(alpha: 0.035),
           Colors.transparent,
           Colors.transparent,
-          Colors.white.withValues(alpha: 0.02),
+          kOverlay.withValues(alpha: 0.02),
         ],
         stops: const [0.0, 0.3, 0.68, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -233,5 +233,5 @@ class _SummaryTexturePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }

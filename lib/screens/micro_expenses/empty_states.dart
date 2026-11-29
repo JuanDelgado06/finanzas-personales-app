@@ -24,14 +24,14 @@ class EmptyMicroState extends StatelessWidget {
               color: kAccent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const PhosphorIcon(
+            child: PhosphorIcon(
               PhosphorIconsLight.receipt,
               color: kAccent,
               size: 26,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Sin gastos por ahora',
             style: TextStyle(
               color: kTextMain,
@@ -40,7 +40,7 @@ class EmptyMicroState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Registra tus gastos del día para ver cómo impactan tu balance.',
             style: TextStyle(color: kTextSoft, fontSize: 13),
             textAlign: TextAlign.center,
@@ -51,17 +51,17 @@ class EmptyMicroState extends StatelessWidget {
               HapticFeedback.lightImpact();
               showAddExpenseSheet(context, state);
             },
-            icon: const PhosphorIcon(
+            icon: PhosphorIcon(
               PhosphorIconsLight.plus,
               size: 16,
               color: kAccent,
             ),
-            label: const Text(
+            label: Text(
               'Agregar primer gasto',
               style: TextStyle(color: kAccent),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: kAccent),
+              side: BorderSide(color: kAccent),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -91,7 +91,7 @@ class EmptyDayState extends StatelessWidget {
       decoration: cardDecoration(),
       child: Column(
         children: [
-          const PhosphorIcon(
+          PhosphorIcon(
             PhosphorIconsLight.calendarBlank,
             color: kTextSoft,
             size: 28,
@@ -99,7 +99,7 @@ class EmptyDayState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Sin gastos el $dateLabel',
-            style: const TextStyle(
+            style: TextStyle(
               color: kTextMain,
               fontWeight: FontWeight.w600,
               fontSize: 15,
@@ -107,7 +107,7 @@ class EmptyDayState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Prueba con otro día o registra un gasto nuevo.',
             style: TextStyle(color: kTextSoft, fontSize: 13),
             textAlign: TextAlign.center,
@@ -115,17 +115,17 @@ class EmptyDayState extends StatelessWidget {
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: onAddExpense,
-            icon: const PhosphorIcon(
+            icon: PhosphorIcon(
               PhosphorIconsLight.plus,
               size: 16,
               color: kAccent,
             ),
-            label: const Text(
+            label: Text(
               'Agregar gasto',
               style: TextStyle(color: kAccent),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: kAccent),
+              side: BorderSide(color: kAccent),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

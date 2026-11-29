@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../firebase_options.dart';
 
@@ -35,6 +36,8 @@ class FirebaseMessagingService {
   /// segundo plano y app cerrada). No pide permisos ni suscribe: eso ocurre en
   /// [onUserSignedIn], una vez que hay sesión.
   Future<void> initialize() async {
+    // En web FCM requiere service worker + clave VAPID; no se usa por ahora.
+    if (kIsWeb) return;
     if (_handlersConfigured) return;
     _handlersConfigured = true;
 
@@ -63,6 +66,7 @@ class FirebaseMessagingService {
   /// Pide permiso, imprime el token FCM y suscribe al topic. Una sola vez por
   /// usuario y ejecución; seguro llamarlo repetidamente.
   Future<void> onUserSignedIn(String uid) async {
+    if (kIsWeb) return;
     if (_subscribedUid == uid) return;
     _subscribedUid = uid;
     try {
@@ -85,6 +89,9 @@ class FirebaseMessagingService {
   /// devuelve un informe con el estado y el token FCM (para enviar un mensaje
   /// de prueba desde Firebase Console).
   Future<String> diagnose() async {
+    if (kIsWeb) {
+      return 'Las notificaciones push no están disponibles en la versión web.';
+    }
     final out = StringBuffer();
     try {
       final settings = await _messaging.requestPermission(

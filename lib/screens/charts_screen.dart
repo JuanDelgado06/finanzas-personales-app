@@ -100,7 +100,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
                 ? null
                 : () => _exportPdf(state, sorted.isNotEmpty),
             icon: _exportingPdf
-                ? const SizedBox(
+                ? SizedBox(
                     width: 14,
                     height: 14,
                     child: CircularProgressIndicator(
@@ -108,13 +108,13 @@ class _ChartsScreenState extends State<ChartsScreen> {
                       color: kAccent,
                     ),
                   )
-                : const PhosphorIcon(
+                : PhosphorIcon(
                     PhosphorIconsLight.filePdf,
                     color: kAccent,
                   ),
             label: Text(_exportingPdf ? 'Generando PDF…' : 'Exportar PDF'),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: kAccent),
+              side: BorderSide(color: kAccent),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -192,7 +192,7 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               PhosphorIcon(PhosphorIconsLight.bank, color: kAccent, size: 18),
               SizedBox(width: 8),
@@ -268,7 +268,7 @@ class _KpiHighlightsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               PhosphorIcon(PhosphorIconsLight.gauge, color: kAccent, size: 18),
               SizedBox(width: 8),
@@ -328,7 +328,7 @@ class _KpiRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: kTextSoft, fontSize: 13),
+              style: TextStyle(color: kTextSoft, fontSize: 13),
             ),
           ),
           const SizedBox(width: 12),
@@ -373,7 +373,7 @@ class _ChartSection extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextMain,
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
@@ -390,7 +390,7 @@ class _ChartSection extends StatelessWidget {
 }
 
 // ── Pie chart ─────────────────────────────────────────────────────────────────
-final List<Color> _pieColors = [
+List<Color> get _pieColors => [
   kAccent,
   kWarning,
   kDanger,
@@ -459,7 +459,7 @@ class _MicroPieChart extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   '${e.value.key} ${formatCurrency(e.value.value)}',
-                  style: const TextStyle(color: kTextSoft, fontSize: 11),
+                  style: TextStyle(color: kTextSoft, fontSize: 11),
                 ),
               ],
             );
@@ -506,7 +506,7 @@ class _InsightsCard extends StatelessWidget {
               color: kAccent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const PhosphorIcon(
+            child: PhosphorIcon(
               PhosphorIconsLight.chartLineUp,
               color: kAccent,
               size: 20,
@@ -517,7 +517,7 @@ class _InsightsCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Dato clave',
                   style: TextStyle(
                     color: kAccent,
@@ -528,7 +528,7 @@ class _InsightsCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   insight,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: kTextMain,
                     fontSize: 13,
                     height: 1.35,
@@ -564,7 +564,7 @@ class _PaymentMethodBreakdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               PhosphorIcon(PhosphorIconsLight.wallet, color: kAccent, size: 18),
               SizedBox(width: 8),
@@ -592,12 +592,12 @@ class _PaymentMethodBreakdown extends StatelessWidget {
                     children: [
                       Text(
                         e.key,
-                        style: const TextStyle(color: kTextMain, fontSize: 13),
+                        style: TextStyle(color: kTextMain, fontSize: 13),
                       ),
                       const Spacer(),
                       Text(
                         formatCurrencyFull(e.value),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: kAccent,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,

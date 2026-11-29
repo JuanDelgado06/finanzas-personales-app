@@ -37,9 +37,9 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
     return Scaffold(
       backgroundColor: kAppBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFA050910),
+        backgroundColor: kBarBg,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Comparar presupuestos',
           style: TextStyle(
             color: kTextMain,
@@ -49,7 +49,7 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
         ),
       ),
       body: budgets.length < 2 || _before == null || _after == null
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
@@ -71,7 +71,7 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
                         onTap: () => _pick(budgets, isBefore: true),
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8),
                       child: PhosphorIcon(
                         PhosphorIconsLight.arrowRight,
@@ -120,14 +120,14 @@ class _CompareBudgetsScreenState extends State<CompareBudgetsScreen> {
                 (b) => ListTile(
                   title: Text(
                     b.monthName,
-                    style: const TextStyle(color: kTextMain),
+                    style: TextStyle(color: kTextMain),
                   ),
                   subtitle: Text(
                     'Balance ${formatCurrencyFull(b.netWorth)}',
-                    style: const TextStyle(color: kTextSoft, fontSize: 12),
+                    style: TextStyle(color: kTextSoft, fontSize: 12),
                   ),
                   trailing: identical(b, current)
-                      ? const PhosphorIcon(
+                      ? PhosphorIcon(
                           PhosphorIconsLight.check,
                           color: kAccent,
                         )
@@ -220,7 +220,7 @@ class _BudgetPicker extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: kTextSoft, fontSize: 11)),
+            Text(label, style: TextStyle(color: kTextSoft, fontSize: 11)),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -229,14 +229,14 @@ class _BudgetPicker extends StatelessWidget {
                     budget.monthName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: kTextMain,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),
                   ),
                 ),
-                const PhosphorIcon(
+                PhosphorIcon(
                   PhosphorIconsLight.caretDown,
                   color: kTextSoft,
                   size: 14,
@@ -266,7 +266,7 @@ class _DeltaChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final delta = after - before;
     if (delta.abs() < 0.5) {
-      return const Text(
+      return Text(
         'Igual',
         style: TextStyle(color: kTextSoft, fontSize: 11.5),
       );
@@ -313,7 +313,7 @@ class _MetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   metric.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: kTextMain,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
@@ -333,10 +333,10 @@ class _MetricCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   formatCurrencyFull(metric.before),
-                  style: const TextStyle(color: kTextSoft, fontSize: 13),
+                  style: TextStyle(color: kTextSoft, fontSize: 13),
                 ),
               ),
-              const PhosphorIcon(
+              PhosphorIcon(
                 PhosphorIconsLight.arrowRight,
                 color: kTextSoft,
                 size: 13,
@@ -345,7 +345,7 @@ class _MetricCard extends StatelessWidget {
                 child: Text(
                   formatCurrencyFull(metric.after),
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: kTextMain,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -388,7 +388,7 @@ class _CategoryComparison extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Gastos hormiga por categoría',
             style: TextStyle(
               color: kTextMain,
@@ -408,7 +408,7 @@ class _CategoryComparison extends StatelessWidget {
                       children: [
                         Text(
                           c,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: kTextMain,
                             fontSize: 13,
                           ),
@@ -416,7 +416,7 @@ class _CategoryComparison extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${formatCurrency(a[c] ?? 0)} → ${formatCurrency(b[c] ?? 0)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: kTextSoft,
                             fontSize: 11.5,
                           ),

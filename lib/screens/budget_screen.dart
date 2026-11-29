@@ -220,16 +220,16 @@ class BudgetScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: OutlinedButton.icon(
                     onPressed: () => _shareCurrentBudget(context, state),
-                    icon: const PhosphorIcon(
+                    icon: PhosphorIcon(
                       PhosphorIconsLight.shareNetwork,
                       color: kAccent,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Compartir presupuesto',
                       style: TextStyle(color: kAccent),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: kAccent),
+                      side: BorderSide(color: kAccent),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -242,16 +242,16 @@ class BudgetScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: OutlinedButton.icon(
                     onPressed: () => _confirmReset(context, state),
-                    icon: const PhosphorIcon(
+                    icon: PhosphorIcon(
                       PhosphorIconsLight.arrowClockwise,
                       color: kTextSoft,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Nuevo mes',
                       style: TextStyle(color: kTextSoft),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: kLine),
+                      side: BorderSide(color: kLine),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -280,20 +280,20 @@ class BudgetScreen extends StatelessWidget {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xEE10233F),
+                        color: kSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: kAccent.withValues(alpha: 0.45),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.35),
+                            color: kShadow.withValues(alpha: 0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 8),
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           PhosphorIcon(
                             PhosphorIconsLight.floppyDisk,
@@ -358,20 +358,20 @@ class BudgetScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Error al guardar en la nube',
           style: TextStyle(color: kTextMain),
         ),
         content: SingleChildScrollView(
           child: Text(
             state.lastSaveError ?? 'Sin detalle disponible',
-            style: const TextStyle(color: kTextSoft, fontSize: 13),
+            style: TextStyle(color: kTextSoft, fontSize: 13),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar', style: TextStyle(color: kAccent)),
+            child: Text('Cerrar', style: TextStyle(color: kAccent)),
           ),
         ],
       ),
@@ -384,8 +384,8 @@ class BudgetScreen extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text('Nuevo mes', style: TextStyle(color: kTextMain)),
-        content: const Text(
+        title: Text('Nuevo mes', style: TextStyle(color: kTextMain)),
+        content: Text(
           'Se guardará el presupuesto actual y se creará uno nuevo a partir de él.\n\n'
           'Tus cuentas empiezan con lo que les quedaba disponible, y se mantienen '
           'los ingresos fijos, los gastos fijos, las tarjetas y el ahorro. Solo se '
@@ -395,7 +395,7 @@ class BudgetScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: kTextSoft)),
+            child: Text('Cancelar', style: TextStyle(color: kTextSoft)),
           ),
           TextButton(
             onPressed: () async {
@@ -415,7 +415,7 @@ class BudgetScreen extends StatelessWidget {
                 ),
               );
             },
-            child: const Text('Crear', style: TextStyle(color: kAccent)),
+            child: Text('Crear', style: TextStyle(color: kAccent)),
           ),
         ],
       ),

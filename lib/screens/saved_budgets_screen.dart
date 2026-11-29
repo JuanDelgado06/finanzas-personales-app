@@ -33,9 +33,9 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     return Scaffold(
       backgroundColor: kAppBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFA050910),
+        backgroundColor: kBarBg,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Historial de presupuestos',
           style: TextStyle(
             color: kTextMain,
@@ -50,15 +50,15 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const CompareBudgetsScreen()),
               ),
-              icon: const PhosphorIcon(
+              icon: PhosphorIcon(
                 PhosphorIconsLight.arrowsLeftRight,
                 color: kAccent,
                 size: 18,
               ),
-              label: const Text('Comparar', style: TextStyle(color: kAccent)),
+              label: Text('Comparar', style: TextStyle(color: kAccent)),
             ),
           IconButton(
-            icon: const PhosphorIcon(
+            icon: PhosphorIcon(
               PhosphorIconsLight.arrowSquareIn,
               color: kAccent,
             ),
@@ -68,7 +68,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
         ],
       ),
       body: state.loadingBudgets
-          ? const Center(child: CircularProgressIndicator(color: kAccent))
+          ? Center(child: CircularProgressIndicator(color: kAccent))
           : state.savedBudgets.isEmpty
           ? Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -126,18 +126,18 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Eliminar presupuesto',
           style: TextStyle(color: kTextMain),
         ),
         content: Text(
           '¿Eliminar "${budget.monthName}"?',
-          style: const TextStyle(color: kTextSoft),
+          style: TextStyle(color: kTextSoft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: kTextSoft)),
+            child: Text('Cancelar', style: TextStyle(color: kTextSoft)),
           ),
           TextButton(
             onPressed: () async {
@@ -158,7 +158,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
                 ),
               );
             },
-            child: const Text('Eliminar', style: TextStyle(color: kDanger)),
+            child: Text('Eliminar', style: TextStyle(color: kDanger)),
           ),
         ],
       ),
@@ -174,25 +174,25 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Duplicar presupuesto',
           style: TextStyle(color: kTextMain),
         ),
         content: Text(
           '¿Duplicar "${budget.monthName}" al periodo actual?',
-          style: const TextStyle(color: kTextSoft),
+          style: TextStyle(color: kTextSoft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: kTextSoft)),
+            child: Text('Cancelar', style: TextStyle(color: kTextSoft)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _duplicateBudget(context, state, budget);
             },
-            child: const Text('Duplicar', style: TextStyle(color: kAccent)),
+            child: Text('Duplicar', style: TextStyle(color: kAccent)),
           ),
         ],
       ),
@@ -204,25 +204,25 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Cargar presupuesto',
           style: TextStyle(color: kTextMain),
         ),
         content: Text(
           'Cargar "${budget.monthName}" reemplazará el formulario actual.',
-          style: const TextStyle(color: kTextSoft),
+          style: TextStyle(color: kTextSoft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: kTextSoft)),
+            child: Text('Cancelar', style: TextStyle(color: kTextSoft)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _applyBudget(state, budget);
             },
-            child: const Text('Cargar', style: TextStyle(color: kAccent)),
+            child: Text('Cargar', style: TextStyle(color: kAccent)),
           ),
         ],
       ),
@@ -234,7 +234,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     state.applyBudget(budget);
     if (!context.mounted || !messenger.mounted) return;
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Presupuesto cargado'),
         backgroundColor: kSuccess,
       ),
@@ -252,7 +252,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     } catch (_) {
       if (!context.mounted || !messenger.mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('No se pudo duplicar este presupuesto'),
           backgroundColor: kDanger,
         ),
@@ -261,7 +261,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     }
     if (!context.mounted || !messenger.mounted) return;
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Presupuesto duplicado. Revisa la pestaña Presupuesto'),
         backgroundColor: kAccent,
       ),
@@ -325,7 +325,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
     if (imported == null) {
       if (!context.mounted || !messenger.mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'No se pudo importar el presupuesto. Verifica que sea un archivo exportado desde esta app.',
           ),
@@ -343,7 +343,7 @@ class _SavedBudgetsScreenState extends State<SavedBudgetsScreen> {
       await state.saveBudget();
       if (!context.mounted || !messenger.mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Presupuesto importado correctamente'),
           backgroundColor: kSuccess,
         ),
@@ -375,12 +375,12 @@ class _EmptyState extends StatelessWidget {
             size: 64,
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Sin presupuestos guardados',
             style: TextStyle(color: kTextSoft, fontSize: 16),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Guarda un presupuesto desde la pestaña principal',
             style: TextStyle(color: kTextSoft, fontSize: 13),
             textAlign: TextAlign.center,
@@ -432,7 +432,7 @@ class _BudgetCard extends StatelessWidget {
                         budget.monthName.isEmpty
                             ? 'Sin nombre'
                             : budget.monthName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: kTextMain,
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
@@ -441,7 +441,7 @@ class _BudgetCard extends StatelessWidget {
                       if (date != null)
                         Text(
                           date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: kTextSoft,
                             fontSize: 12,
                           ),
@@ -460,7 +460,7 @@ class _BudgetCard extends StatelessWidget {
                         fontSize: 16,
                       ),
                     ),
-                    const Text(
+                    Text(
                       'balance neto',
                       style: TextStyle(color: kTextSoft, fontSize: 10),
                     ),
@@ -477,7 +477,7 @@ class _BudgetCard extends StatelessWidget {
                       color: kAccent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: PhosphorIcon(
                         PhosphorIconsLight.copy,
                         color: kAccent,
@@ -497,7 +497,7 @@ class _BudgetCard extends StatelessWidget {
                       color: kSuccess.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: PhosphorIcon(
                         PhosphorIconsLight.shareNetwork,
                         color: kSuccess,
@@ -517,7 +517,7 @@ class _BudgetCard extends StatelessWidget {
                       color: kDanger.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const PhosphorIcon(
+                    child: PhosphorIcon(
                       PhosphorIconsLight.trash,
                       color: kDanger,
                       size: 16,
@@ -582,7 +582,7 @@ class _StatChip extends StatelessWidget {
                 fontSize: 13,
               ),
             ),
-            Text(label, style: const TextStyle(color: kTextSoft, fontSize: 10)),
+            Text(label, style: TextStyle(color: kTextSoft, fontSize: 10)),
           ],
         ),
       ),

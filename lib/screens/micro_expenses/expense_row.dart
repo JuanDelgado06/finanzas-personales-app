@@ -144,7 +144,7 @@ class MicroExpenseRow extends StatelessWidget {
                   children: [
                     Text(
                       category,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: kTextMain,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -153,7 +153,7 @@ class MicroExpenseRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const PhosphorIcon(
+                        PhosphorIcon(
                           PhosphorIconsLight.wallet,
                           size: 12,
                           color: kTextSoft,
@@ -164,7 +164,7 @@ class MicroExpenseRow extends StatelessWidget {
                             item.paymentMethod.isEmpty
                                 ? 'Sin método de pago'
                                 : item.paymentMethod,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: kTextSoft,
                               fontSize: 12,
                             ),
@@ -176,7 +176,7 @@ class MicroExpenseRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const PhosphorIcon(
+                        PhosphorIcon(
                           PhosphorIconsLight.calendarBlank,
                           size: 11,
                           color: kTextSoft,
@@ -196,7 +196,7 @@ class MicroExpenseRow extends StatelessWidget {
               ),
               Text(
                 formatCurrencyFull(item.amount),
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextMain,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,

@@ -109,7 +109,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
               const SizedBox(height: 18),
               Text(
                 isEdit ? 'Editar gasto' : 'Nuevo gasto',
-                style: const TextStyle(
+                style: TextStyle(
                   color: kTextMain,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -121,7 +121,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
               Center(
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'MONTO',
                       style: TextStyle(
                         color: kTextSoft,
@@ -136,7 +136,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(bottom: 6),
                           child: Text(
                             '\$',
@@ -156,17 +156,17 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
                               decimal: true,
                             ),
                             inputFormatters: [ThousandsFormatter()],
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: kTextMain,
                               fontSize: 44,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -2,
                             ),
                             textAlign: TextAlign.center,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText: '0',
                               hintStyle: TextStyle(
-                                color: Color(0xFF2E3E50),
+                                color: kTextSoft.withValues(alpha: 0.45),
                                 fontSize: 44,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -195,7 +195,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
               const SizedBox(height: 28),
 
               // ── Category ─────────────────────────────────────────────────
-              const Text(
+              Text(
                 'CATEGORÍA',
                 style: TextStyle(
                   color: kTextSoft,
@@ -251,7 +251,7 @@ class AddExpenseSheetState extends State<AddExpenseSheet> {
               const SizedBox(height: 24),
 
               // ── Payment method ────────────────────────────────────────────
-              const Text(
+              Text(
                 'PAGADO CON',
                 style: TextStyle(
                   color: kTextSoft,

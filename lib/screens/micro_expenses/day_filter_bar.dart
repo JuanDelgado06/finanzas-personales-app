@@ -52,7 +52,7 @@ class DayFilterBar extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const PhosphorIcon(
+                      PhosphorIcon(
                         PhosphorIconsLight.calendar,
                         color: kAccent,
                         size: 17,
@@ -60,7 +60,7 @@ class DayFilterBar extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: kTextMain,
                           fontWeight: FontWeight.w700,
                         ),

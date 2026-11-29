@@ -26,7 +26,7 @@ class CategoriesRow extends StatelessWidget {
                 color: kAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const PhosphorIcon(
+              child: PhosphorIcon(
                 PhosphorIconsLight.tag,
                 color: kAccent,
                 size: 16,
@@ -37,7 +37,7 @@ class CategoriesRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Categorías',
                     style: TextStyle(
                       color: kTextMain,
@@ -49,12 +49,12 @@ class CategoriesRow extends StatelessWidget {
                     customCount > 0
                         ? '${state.microExpenseCategories.length} categorías ($customCount personalizadas)'
                         : '${state.microExpenseCategories.length} categorías',
-                    style: const TextStyle(color: kTextSoft, fontSize: 12),
+                    style: TextStyle(color: kTextSoft, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            const PhosphorIcon(
+            PhosphorIcon(
               PhosphorIconsLight.caretRight,
               color: kTextSoft,
               size: 18,
@@ -109,7 +109,7 @@ class _CategoriesSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Categorías',
                     style: TextStyle(
                       color: kTextMain,
@@ -129,7 +129,7 @@ class _CategoriesSheet extends StatelessWidget {
                         color: kAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           PhosphorIcon(
@@ -154,7 +154,7 @@ class _CategoriesSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Divider(height: 1, color: kLineSoft),
+            Divider(height: 1, color: kLineSoft),
             Expanded(
               child: ListView(
                 controller: scrollController,
@@ -173,7 +173,7 @@ class _CategoriesSheet extends StatelessWidget {
                         color: kSurfaceHover,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const PhosphorIcon(
+                      child: PhosphorIcon(
                         PhosphorIconsLight.tag,
                         color: kTextSoft,
                         size: 15,
@@ -181,7 +181,7 @@ class _CategoriesSheet extends StatelessWidget {
                     ),
                     title: Text(
                       cat,
-                      style: const TextStyle(color: kTextMain, fontSize: 14),
+                      style: TextStyle(color: kTextMain, fontSize: 14),
                     ),
                     trailing: GestureDetector(
                       onTap: () {
@@ -199,7 +199,7 @@ class _CategoriesSheet extends StatelessWidget {
                         }
                         Navigator.pop(context);
                       },
-                      child: const PhosphorIcon(
+                      child: PhosphorIcon(
                         PhosphorIconsLight.trash,
                         color: kDanger,
                         size: 18,
@@ -221,27 +221,27 @@ class _CategoriesSheet extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Nueva categoría',
           style: TextStyle(color: kTextMain),
         ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: const TextStyle(color: kTextMain),
+          style: TextStyle(color: kTextMain),
           decoration: const InputDecoration(hintText: 'Nombre de la categoría'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar', style: TextStyle(color: kTextSoft)),
+            child: Text('Cancelar', style: TextStyle(color: kTextSoft)),
           ),
           TextButton(
             onPressed: () {
               state.addCategory(ctrl.text);
               Navigator.pop(context);
             },
-            child: const Text('Agregar', style: TextStyle(color: kAccent)),
+            child: Text('Agregar', style: TextStyle(color: kAccent)),
           ),
         ],
       ),

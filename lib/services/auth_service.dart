@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -21,7 +22,10 @@ abstract class AuthService {
 
 class FirebaseAuthService implements AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  // En web se usa el popup de Firebase Auth; google_sign_in solo en móvil
+  // (en web exigiría un meta google-signin-client_id en index.html).
+  GoogleSignIn? _googleSignInInstance;
+  GoogleSignIn get _googleSignIn => _googleSignInInstance ??= GoogleSignIn();
 
   @override
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -37,6 +41,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<UserCredential> signInWithGoogle() async {
+    if (kIsWeb) return await _auth.signInWithPopup(GoogleAuthProvider());
     try {
       final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) throw Exception('Sign in aborted');
@@ -66,6 +71,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Future<UserCredential> linkAnonymousWithGoogle() async {
+    if (kIsWeb) return await _linkAnonymousWithGoogleWeb();
     try {
       final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) throw Exception('Sign in aborted');
@@ -111,9 +117,35 @@ class FirebaseAuthService implements AuthService {
     }
   }
 
+  Future<UserCredential> _linkAnonymousWithGoogleWeb() async {
+    final provider = GoogleAuthProvider();
+    final current = _auth.currentUser;
+    if (current == null || !current.isAnonymous) {
+      return await _auth.signInWithPopup(provider);
+    }
+    try {
+      return await current.linkWithPopup(provider);
+    } on FirebaseAuthException catch (e) {
+      // La cuenta de Google ya existe en Firebase: iniciar sesión con ella.
+      if (e.code == 'credential-already-in-use' ||
+          e.code == 'email-already-in-use' ||
+          e.code == 'account-exists-with-different-credential') {
+        final credential = e.credential;
+        if (credential != null) {
+          return await _auth.signInWithCredential(credential);
+        }
+        return await _auth.signInWithPopup(provider);
+      }
+      if (e.code == 'provider-already-linked') {
+        return await current.reauthenticateWithPopup(provider);
+      }
+      rethrow;
+    }
+  }
+
   @override
   Future<void> signOut() async {
-    await _googleSignIn.signOut();
+    if (!kIsWeb) await _googleSignIn.signOut();
     await _auth.signOut();
   }
 }

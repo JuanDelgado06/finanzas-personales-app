@@ -70,7 +70,7 @@ class SectionState extends State<Section> {
                             const SizedBox(width: 8),
                             Text(
                               widget.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: kTextMain,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
@@ -108,7 +108,7 @@ class SectionState extends State<Section> {
                                 child: AnimatedRotation(
                                   turns: _expanded ? 0 : -0.25,
                                   duration: const Duration(milliseconds: 180),
-                                  child: const PhosphorIcon(
+                                  child: PhosphorIcon(
                                     PhosphorIconsLight.caretDown,
                                     color: kTextSoft,
                                     size: 16,
@@ -122,7 +122,7 @@ class SectionState extends State<Section> {
                           const SizedBox(height: 6),
                           Text(
                             widget.subtitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: kTextSoft,
                               fontSize: 12,
                             ),
@@ -138,7 +138,7 @@ class SectionState extends State<Section> {
                         : CrossFadeState.showSecond,
                     firstChild: Column(
                       children: [
-                        const Divider(height: 1, color: kLineSoft),
+                        Divider(height: 1, color: kLineSoft),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                           child: widget.child,
@@ -174,7 +174,7 @@ class _AddBtn extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: kAccent,
             fontSize: 12,
             fontWeight: FontWeight.w600,

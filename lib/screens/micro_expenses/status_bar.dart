@@ -15,7 +15,7 @@ class SaveStatusBar extends StatelessWidget {
       child: state.isSaving
           ? _statusRow(
               key: const ValueKey('saving'),
-              icon: const SizedBox(
+              icon: SizedBox(
                 width: 12,
                 height: 12,
                 child: CircularProgressIndicator(
@@ -29,7 +29,7 @@ class SaveStatusBar extends StatelessWidget {
           : state.isSyncingPendingOps
           ? _statusRow(
               key: const ValueKey('syncing_pending'),
-              icon: const SizedBox(
+              icon: SizedBox(
                 width: 12,
                 height: 12,
                 child: CircularProgressIndicator(
@@ -43,7 +43,7 @@ class SaveStatusBar extends StatelessWidget {
           : state.hasPendingSync
           ? _statusRow(
               key: const ValueKey('pending_sync'),
-              icon: const PhosphorIcon(
+              icon: PhosphorIcon(
                 PhosphorIconsLight.cloudArrowUp,
                 color: kAccent,
                 size: 14,
@@ -56,7 +56,7 @@ class SaveStatusBar extends StatelessWidget {
           : state.lastSaveOk
           ? _statusRow(
               key: const ValueKey('ok'),
-              icon: const PhosphorIcon(
+              icon: PhosphorIcon(
                 PhosphorIconsLight.checkCircle,
                 color: kSuccess,
                 size: 14,
@@ -66,7 +66,7 @@ class SaveStatusBar extends StatelessWidget {
             )
           : _statusRow(
               key: const ValueKey('err'),
-              icon: const PhosphorIcon(
+              icon: PhosphorIcon(
                 PhosphorIconsLight.warningCircle,
                 color: kDanger,
                 size: 14,
@@ -83,20 +83,20 @@ class SaveStatusBar extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: kSurface,
-        title: const Text(
+        title: Text(
           'Error al guardar en la nube',
           style: TextStyle(color: kTextMain),
         ),
         content: SingleChildScrollView(
           child: Text(
             state.lastSaveError ?? 'Sin detalle disponible',
-            style: const TextStyle(color: kTextSoft, fontSize: 13),
+            style: TextStyle(color: kTextSoft, fontSize: 13),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar', style: TextStyle(color: kAccent)),
+            child: Text('Cerrar', style: TextStyle(color: kAccent)),
           ),
         ],
       ),
