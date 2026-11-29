@@ -48,3 +48,7 @@ app.*.map.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Vercel (enlace local al proyecto, lo crea deploy-web.ps1)
+.vercel
+.vercel-web/
